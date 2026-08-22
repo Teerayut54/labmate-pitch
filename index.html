@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="LabMate Secure Logistics Platform — competition pitch presentation" />
+    <meta name="robots" content="noindex" />
+    <title>LabMate Secure Logistics Platform</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <!-- Static fallback: visible if JS fails to initialize -->
+    <noscript>
+      <div class="noscript">
+        <h1>LabMate Secure Logistics Platform</h1>
+        <p>Trusted Delivery &amp; Chain-of-Custody</p>
+        <p>Enable JavaScript to run the presentation.</p>
+      </div>
+    </noscript>
+
+    <div id="app" class="app" aria-live="polite">
+      <div class="stage" id="stage">
+        <!-- SCENE 1 — Problem -->
+        <section class="scene scene-1 is-active" data-scene="0" aria-label="Problem">
+          <div class="scene-depth" aria-hidden="true">
+            <div class="corridor corridor-far"></div>
+            <div class="corridor corridor-mid"></div>
+            <div class="corridor corridor-near"></div>
+            <div class="package-object">
+              <div class="package-box"></div>
+              <div class="package-glow"></div>
+            </div>
+            <div class="concept-labels">
+              <span class="concept-label label-who">WHO SENT IT?</span>
+              <span class="concept-label label-what">WHAT HAPPENED?</span>
+              <span class="concept-label label-recv">WHO RECEIVED IT?</span>
+            </div>
+          </div>
+          <div class="scene-content">
+            <h1 class="headline headline-problem">
+              Delivery completed<br />
+              does not mean<br />
+              delivery is traceable.
+            </h1>
+            <p class="support">
+              Internal delivery still lacks clear sender-receiver proof,
+              event visibility, and mission history.
+            </p>
+          </div>
+        </section>
+
+        <!-- SCENE 2 — Product -->
+        <section class="scene scene-2" data-scene="1" aria-label="Product" hidden>
+          <div class="scene-content scene-content--product">
+            <header class="product-header">
+              <h1 class="headline">LabMate Secure Logistics Platform</h1>
+              <p class="subheadline">Trusted Delivery &amp; Chain-of-Custody</p>
+            </header>
+
+            <div class="product-stage">
+              <div class="capability-node node-tl">
+                <div class="node-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <path d="M7 12h4M7 8h10M7 16h6" />
+                  </svg>
+                </div>
+                <span>Identity / QR Verification</span>
+              </div>
+              <div class="capability-node node-tr">
+                <div class="node-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="5" y="10" width="14" height="10" rx="1.5" />
+                    <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+                  </svg>
+                </div>
+                <span>Secure Locker</span>
+              </div>
+
+              <div class="product-visual">
+                <div class="product-frame">
+                  <img
+                    src="/assets/labmate-placeholder.png"
+                    alt="LabMate Secure Rover prototype"
+                    class="product-image"
+                    width="640"
+                    height="400"
+                    loading="eager"
+                    decoding="async"
+                  />
+                  <div class="product-fallback" aria-hidden="true">
+                    <svg class="logo-mark" viewBox="0 0 64 64" fill="none">
+                      <rect x="8" y="20" width="48" height="28" rx="4" stroke="currentColor" stroke-width="2" />
+                      <circle cx="20" cy="48" r="6" stroke="currentColor" stroke-width="2" />
+                      <circle cx="44" cy="48" r="6" stroke="currentColor" stroke-width="2" />
+                      <path d="M16 20V14h32v6" stroke="currentColor" stroke-width="2" />
+                    </svg>
+                    <span>LabMate Secure Rover</span>
+                  </div>
+                </div>
+                <p class="product-caption">
+                  LabMate Secure Rover<br />
+                  <span>First prototype hardware node</span>
+                </p>
+              </div>
+
+              <div class="capability-node node-bl">
+                <div class="node-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5" />
+                    <circle cx="12" cy="12" r="2" fill="currentColor" />
+                  </svg>
+                </div>
+                <span>Sensor Event Monitoring</span>
+              </div>
+              <div class="capability-node node-br">
+                <div class="node-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M4 6h16M4 12h10M4 18h14" />
+                    <circle cx="18" cy="12" r="2" fill="currentColor" />
+                  </svg>
+                </div>
+                <span>Mission Timeline</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCENE 3 — Mission Workflow -->
+        <section class="scene scene-3" data-scene="2" aria-label="Mission Workflow" hidden>
+          <div class="scene-content">
+            <h1 class="headline">One Mission.<br />Full Delivery History.</h1>
+            <p class="support support--tight">Every relevant event belongs to the same Mission.</p>
+
+            <div class="workflow" id="workflow">
+              <div class="workflow-track" aria-hidden="true">
+                <div class="workflow-progress"></div>
+              </div>
+              <ol class="workflow-steps">
+                <li class="workflow-step" data-step="0">
+                  <span class="step-num">01</span>
+                  <span class="step-label">Create Mission</span>
+                </li>
+                <li class="workflow-step" data-step="1">
+                  <span class="step-num">02</span>
+                  <span class="step-label">Sender Verification</span>
+                </li>
+                <li class="workflow-step" data-step="2">
+                  <span class="step-num">03</span>
+                  <span class="step-label">Secure Locker</span>
+                </li>
+                <li class="workflow-step" data-step="3">
+                  <span class="step-num">04</span>
+                  <span class="step-label">Monitor Events</span>
+                </li>
+                <li class="workflow-step" data-step="4">
+                  <span class="step-num">05</span>
+                  <span class="step-label">Receiver Verification</span>
+                </li>
+                <li class="workflow-step" data-step="5">
+                  <span class="step-num">06</span>
+                  <span class="step-label">Mission Timeline</span>
+                </li>
+              </ol>
+            </div>
+
+            <div class="demo-cue" id="demo-cue">
+              <p class="demo-cue-title">LIVE SYSTEM DEMO</p>
+              <p class="demo-cue-detail">Sender • Receiver • Sensor Events • Mission Timeline</p>
+              <p class="demo-cue-hint">Switch to Dashboard tab manually — presentation stays on this scene</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCENE 4 — Application / Expansion -->
+        <section class="scene scene-4" data-scene="3" aria-label="Application" hidden>
+          <div class="scene-content">
+            <h1 class="headline">Start with Campus.<br />Expand Further.</h1>
+
+            <div class="env-cards">
+              <article class="env-card env-card--primary">
+                <div class="env-visual env-visual--campus" aria-hidden="true">
+                  <svg viewBox="0 0 120 80" fill="none">
+                    <rect x="20" y="28" width="80" height="40" stroke="currentColor" stroke-width="1.5" />
+                    <path d="M20 28 L60 8 L100 28" stroke="currentColor" stroke-width="1.5" />
+                    <rect x="50" y="44" width="20" height="24" stroke="currentColor" stroke-width="1.5" />
+                    <rect x="30" y="36" width="14" height="10" stroke="currentColor" stroke-width="1" opacity="0.6" />
+                    <rect x="76" y="36" width="14" height="10" stroke="currentColor" stroke-width="1" opacity="0.6" />
+                  </svg>
+                </div>
+                <h2 class="env-title">University</h2>
+                <span class="env-badge env-badge--current">CURRENT TARGET</span>
+                <ul class="env-items">
+                  <li>Lab equipment</li>
+                  <li>Documents</li>
+                  <li>Internal assets</li>
+                </ul>
+              </article>
+
+              <article class="env-card env-card--future">
+                <div class="env-visual env-visual--hospital" aria-hidden="true">
+                  <svg viewBox="0 0 120 80" fill="none">
+                    <rect x="30" y="18" width="60" height="50" stroke="currentColor" stroke-width="1.5" />
+                    <path d="M60 28v30M45 43h30" stroke="currentColor" stroke-width="2" />
+                    <rect x="48" y="52" width="24" height="16" stroke="currentColor" stroke-width="1.5" />
+                  </svg>
+                </div>
+                <h2 class="env-title">Hospital</h2>
+                <span class="env-badge env-badge--future">FUTURE EXPANSION</span>
+                <ul class="env-items">
+                  <li>Controlled internal delivery</li>
+                </ul>
+              </article>
+
+              <article class="env-card env-card--future">
+                <div class="env-visual env-visual--factory" aria-hidden="true">
+                  <svg viewBox="0 0 120 80" fill="none">
+                    <path d="M15 68 V35 L35 25 V35 L55 25 V68" stroke="currentColor" stroke-width="1.5" />
+                    <rect x="55" y="38" width="50" height="30" stroke="currentColor" stroke-width="1.5" />
+                    <path d="M70 38 V28 H90 V38" stroke="currentColor" stroke-width="1.5" />
+                    <rect x="65" y="48" width="12" height="10" stroke="currentColor" stroke-width="1" opacity="0.6" />
+                    <rect x="85" y="48" width="12" height="10" stroke="currentColor" stroke-width="1" opacity="0.6" />
+                  </svg>
+                </div>
+                <h2 class="env-title">Factory</h2>
+                <span class="env-badge env-badge--future">FUTURE EXPANSION</span>
+                <ul class="env-items">
+                  <li>Traceable internal logistics</li>
+                </ul>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCENE 5 — Vision / Closing -->
+        <section class="scene scene-5" data-scene="4" aria-label="Vision" hidden>
+          <div class="scene-content scene-content--closing">
+            <h1 class="headline">One Rover Today.<br />A Logistics Platform Tomorrow.</h1>
+
+            <div class="vision-path" aria-hidden="true">
+              <div class="vision-node">
+                <span class="vision-node-title">LabMate Secure Rover</span>
+              </div>
+              <span class="vision-arrow">→</span>
+              <div class="vision-node">
+                <span class="vision-node-title">Multiple Delivery Nodes</span>
+              </div>
+              <span class="vision-arrow">→</span>
+              <div class="vision-node vision-node--platform">
+                <span class="vision-node-title">Secure Logistics Platform</span>
+              </div>
+            </div>
+
+            <div class="future-labels">
+              <span class="future-tag">Future development</span>
+              <ul>
+                <li>TESAIoT Integration</li>
+                <li>Multi-device Mission Tracking</li>
+                <li>AI-assisted Event Analysis</li>
+              </ul>
+            </div>
+
+            <p class="closing-statement">
+              LabMate does not just move items.<br />
+              It makes delivery traceable.
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <!-- HUD -->
+      <div class="hud" aria-hidden="true">
+        <div class="progress" id="progress">01 / 05</div>
+        <div class="timer" id="timer" hidden>00:00</div>
+        <button type="button" class="timer-start" id="timer-start" hidden title="Start timer" aria-label="Start presentation timer">▶</button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

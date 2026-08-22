@@ -6,14 +6,14 @@
 const TOTAL_SCENES = 5;
 const TRANSITION_MS = 650;
 const TRANSITION_MS_REDUCED = 200;
+const MISSION_NODE_DELAY = 280;
 
 export function createPresentation(root) {
-  const stage = root.querySelector('#stage');
   const scenes = Array.from(root.querySelectorAll('.scene'));
   const progressEl = root.querySelector('#progress');
   const timerEl = root.querySelector('#timer');
   const timerStartBtn = root.querySelector('#timer-start');
-  const workflow = root.querySelector('#workflow');
+  const missionCard = root.querySelector('#mission-card');
   const demoCue = root.querySelector('#demo-cue');
 
   const params = new URLSearchParams(window.location.search);
@@ -23,6 +23,7 @@ export function createPresentation(root) {
   let currentScene = 0;
   let isTransitioning = false;
   let transitionTimer = null;
+  let missionTimers = [];
 
   let timerStarted = false;
   let timerOrigin = 0;
@@ -63,49 +64,50 @@ export function createPresentation(root) {
     progressEl.textContent = `${pad2(currentScene + 1)} / ${pad2(TOTAL_SCENES)}`;
   }
 
-  function resetWorkflow() {
-    if (!workflow) return;
-    workflow.classList.remove('is-animating', 'is-complete');
-    workflow.querySelectorAll('.workflow-step').forEach((step) => {
-      step.classList.remove('is-active', 'is-done');
+  function clearMissionTimers() {
+    missionTimers.forEach((id) => clearTimeout(id));
+    missionTimers = [];
+  }
+
+  function resetMission() {
+    clearMissionTimers();
+    if (!missionCard) return;
+    missionCard.querySelectorAll('.mission-node[data-node]').forEach((node) => {
+      node.classList.remove('is-active', 'is-done');
     });
     if (demoCue) demoCue.classList.remove('is-visible');
   }
 
-  function playWorkflow() {
-    if (!workflow) return;
-    resetWorkflow();
+  function playMission() {
+    if (!missionCard) return;
+    resetMission();
+
+    const nodes = missionCard.querySelectorAll('.mission-node[data-node]');
 
     if (prefersReducedMotion) {
-      workflow.querySelectorAll('.workflow-step').forEach((step) => {
-        step.classList.add('is-done');
-      });
-      workflow.classList.add('is-complete');
+      nodes.forEach((node) => node.classList.add('is-done'));
       if (demoCue) demoCue.classList.add('is-visible');
       return;
     }
 
-    workflow.classList.add('is-animating');
-    const steps = workflow.querySelectorAll('.workflow-step');
-    const stepDelay = 280;
-
-    steps.forEach((step, i) => {
-      window.setTimeout(() => {
+    nodes.forEach((node, i) => {
+      const t1 = window.setTimeout(() => {
         if (currentScene !== 2) return;
-        steps.forEach((s, j) => {
-          s.classList.toggle('is-done', j < i);
-          s.classList.toggle('is-active', j === i);
+        nodes.forEach((n, j) => {
+          n.classList.toggle('is-done', j < i);
+          n.classList.toggle('is-active', j === i);
         });
-        if (i === steps.length - 1) {
-          window.setTimeout(() => {
+        if (i === nodes.length - 1) {
+          const t2 = window.setTimeout(() => {
             if (currentScene !== 2) return;
-            step.classList.remove('is-active');
-            step.classList.add('is-done');
-            workflow.classList.add('is-complete');
+            node.classList.remove('is-active');
+            node.classList.add('is-done');
             if (demoCue) demoCue.classList.add('is-visible');
           }, 320);
+          missionTimers.push(t2);
         }
-      }, i * stepDelay);
+      }, i * MISSION_NODE_DELAY);
+      missionTimers.push(t1);
     });
   }
 
@@ -134,7 +136,7 @@ export function createPresentation(root) {
     transitionTimer = null;
 
     if (to === 2) {
-      playWorkflow();
+      playMission();
     }
   }
 
@@ -153,7 +155,7 @@ export function createPresentation(root) {
     }
 
     if (currentScene === 2 && next !== 2) {
-      resetWorkflow();
+      resetMission();
     }
 
     const from = currentScene;
@@ -195,7 +197,6 @@ export function createPresentation(root) {
   }
 
   function onKeyDown(e) {
-    // Do not hijack Escape
     if (e.key === 'Escape') return;
 
     const tag = e.target && e.target.tagName;
@@ -244,7 +245,6 @@ export function createPresentation(root) {
     }
   }
 
-  // Prevent accidental text selection / scroll during pitch
   function onWheel(e) {
     e.preventDefault();
   }
@@ -261,7 +261,6 @@ export function createPresentation(root) {
       });
     }
 
-    // Product image fallback if missing
     const img = root.querySelector('.product-image');
     const frame = root.querySelector('.product-frame');
     if (img && frame) {

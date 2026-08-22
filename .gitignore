@@ -17,3 +17,13 @@ dist/
 .css-only.json
 .__deploy_stage/
 scripts/prep-mcp-payload.mjs
+
+.vercel-static-deploy.mjs
+.vercel-mcp-payload.json
+.vercel-mcp-args-oneline.txt
+.deploy-parts/
+.deploy-parts2/
+.css-only.json
+.png-only.json
+.png-b64.txt
+scripts/

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="LabMate — ของเปลี่ยนมือ ความรับผิดชอบต้องไม่หายไป"
+      content="LabMate — Asynchronous Secure Delivery · Every Handoff Becomes Traceable"
     />
     <meta name="robots" content="noindex" />
     <title>LabMate — Every Handoff Becomes Traceable</title>
@@ -15,308 +15,480 @@
     <noscript>
       <div class="noscript">
         <h1>LabMate</h1>
-        <p>ของเปลี่ยนมือ ความรับผิดชอบต้องไม่หายไป</p>
+        <p>จากการส่งของที่ต้องรอกัน สู่การส่งมอบที่ระบบช่วยดูแลและตรวจสอบได้</p>
         <p>Every Handoff Becomes Traceable.</p>
         <p>เปิด JavaScript เพื่อรันการนำเสนอ</p>
       </div>
     </noscript>
 
-    <div id="app" class="app" data-camera="close" aria-live="polite">
+    <div id="app" class="app" data-camera="lab" aria-live="polite">
+      <div class="vignette" aria-hidden="true"></div>
+
       <div class="stage" id="stage">
-        <!-- SCENE 1 — Real problem: follow one item -->
-        <section class="scene scene-1 is-active" data-scene="0" aria-label="ปัญหา">
-          <div class="scene-content scene-content--problem">
-            <h1 class="headline">
-              ของชิ้นนี้ต้องไปจาก Lab A<br />
-              ถึง Lab B
-            </h1>
+        <!-- ============================================================
+             SCENE 1 — HUMAN PROBLEM
+             ============================================================ -->
+        <section class="scene scene-1 is-active" data-scene="0" data-beat="0" data-stage="a" aria-label="ปัญหาของคน">
+          <div class="scene-grid">
+            <p class="kicker">LAB A → LAB B</p>
 
-            <div class="lab-world" aria-hidden="true">
-              <div class="floor-plane"></div>
+            <div class="world world--corridor" aria-hidden="true">
+              <div class="grid-floor"></div>
+              <div class="depth-haze"></div>
 
-              <div class="lab-side lab-side--a">
-                <span class="lab-name">LAB A</span>
-                <span class="person person--send" title="ผู้ส่ง"></span>
-                <span class="person-label">ผู้ส่ง</span>
+              <div class="room room--a">
+                <span class="room-tag">LAB A</span>
+                <div class="desk">
+                  <span class="desk-screen" data-at="1" data-until="2"></span>
+                </div>
+                <div class="task-note" data-at="2" data-until="5">ช่วยเอาอุปกรณ์นี้ไปส่ง Lab B</div>
               </div>
 
               <div class="route">
                 <div class="route-line"></div>
-                <div class="blind-zone"></div>
-                <div class="cargo cargo--hero" id="cargo-s1">
-                  <span class="cargo-box"></span>
-                  <span class="cargo-label">เอกสาร / อุปกรณ์ Lab</span>
+                <div class="route-return" data-at="8"></div>
+              </div>
+
+              <div class="room room--b">
+                <span class="room-tag">LAB B</span>
+                <div class="door"></div>
+                <div class="away-tag" data-at="7">ผู้รับไม่อยู่</div>
+              </div>
+
+              <div class="carrier">
+                <div class="person">
+                  <span class="p-head"></span>
+                  <span class="p-body"></span>
+                </div>
+                <div class="hero-item" data-at="4">
+                  <span class="hi-front"></span>
+                  <span class="hi-top"></span>
+                  <span class="hi-side"></span>
                 </div>
               </div>
 
-              <div class="lab-side lab-side--b">
-                <span class="lab-name">LAB B</span>
-                <span class="person person--recv" title="ผู้รับ"></span>
-                <span class="person-label">ผู้รับ</span>
+              <div class="loop-tags" data-at="8">
+                <span>รอ</span>
+                <span>กลับมาใหม่</span>
+                <span>ส่งอีกรอบ</span>
               </div>
             </div>
 
-            <div class="float-qs">
-              <span class="fq" data-q="0">ใครเป็นคนส่ง?</span>
-              <span class="fq" data-q="1">ตอนนี้ของอยู่กับใคร?</span>
-              <span class="fq" data-q="2">ใครเป็นคนรับจริง?</span>
-            </div>
-
-            <p class="beat">
-              ปัญหาไม่ใช่แค่<br />
-              ของไปถึงไหน
-            </p>
-            <p class="beat beat--strong">
-              แต่คือ<br />
-              ใครรับผิดชอบของในแต่ละช่วง
-            </p>
-          </div>
-        </section>
-
-        <!-- SCENE 2 — Before vs LabMate -->
-        <section class="scene scene-2" data-scene="1" aria-label="ก่อนและหลัง LabMate" hidden>
-          <div class="scene-content scene-content--compare">
-            <span class="badge badge--current">ต้นแบบปัจจุบัน</span>
-            <h1 class="headline">
-              จากการฝากของ<br />
-              กลายเป็นการส่งมอบ<br />
-              ที่มีข้อมูลชัดเจน
-            </h1>
-
-            <div class="compare-stage">
-              <div class="compare-col compare-col--before">
-                <span class="compare-tag">แบบเดิม</span>
-                <div class="compare-flow">
-                  <span>ผู้ส่ง</span>
-                  <span class="arrow">↓</span>
-                  <span>ฝากของ</span>
-                  <span class="arrow">↓</span>
-                  <div class="uncertain">
-                    <span class="uncertain-mark">?</span>
-                    <span>ใครรับช่วง?</span>
-                    <span>สถานะอะไร?</span>
-                    <span>ตรวจย้อนหลังจากไหน?</span>
-                  </div>
-                  <span class="arrow">↓</span>
-                  <span>ผู้รับ</span>
-                </div>
-                <p class="compare-note">
-                  ข้อมูลบางส่วน<br />
-                  ต้องพึ่งการถามและการบอกต่อ
+            <div class="msg">
+              <div class="msg-block" data-at="9" data-until="9">
+                <h1 class="headline">
+                  งานส่งของเล็ก ๆ<br />
+                  ทำไมต้องใช้เวลาของคนหลายครั้ง?
+                </h1>
+                <p class="chips">
+                  <span>เดิน</span><span>รอ</span><span>ประสานงาน</span><span>ทำซ้ำ</span>
                 </p>
               </div>
+              <h1 class="headline headline--soft" data-at="10">
+                และเมื่อของออกจากมือผู้ส่ง<br />
+                เรารู้สถานะของมันมากแค่ไหน?
+              </h1>
+            </div>
+          </div>
+        </section>
 
-              <div class="compare-col compare-col--after">
-                <span class="compare-tag compare-tag--accent">ด้วย LabMate</span>
-                <div class="compare-flow compare-flow--clear">
-                  <span>ยืนยันผู้ส่ง</span>
-                  <span class="arrow">↓</span>
-                  <div class="locker-slot">
-                    <div class="cargo cargo--mini">
-                      <span class="cargo-box"></span>
+        <!-- ============================================================
+             SCENE 2 — DESIGN THINKING REVEAL + LABMATE + TESAIoT
+             ============================================================ -->
+        <section class="scene scene-2" data-scene="1" data-beat="0" data-stage="freeze" aria-label="แนวคิด LabMate" hidden>
+          <div class="scene-grid">
+            <p class="kicker">แนวคิด</p>
+
+            <div class="world world--reveal" aria-hidden="true">
+              <div class="grid-floor"></div>
+              <div class="depth-haze"></div>
+
+              <!-- ACT A: frozen human flow + question + locker arrives -->
+              <div class="act act--freeze" data-at="0" data-until="4">
+                <div class="pair">
+                  <div class="pair-node">
+                    <div class="person person--dim">
+                      <span class="p-head"></span><span class="p-body"></span>
                     </div>
-                    <span>Secure Locker</span>
+                    <span class="pair-label">ผู้ส่ง</span>
                   </div>
-                  <span class="arrow">↓</span>
-                  <span>สถานะอยู่ในระบบ</span>
-                  <span class="arrow">↓</span>
-                  <span>ยืนยันผู้รับ</span>
+
+                  <div class="pair-mid">
+                    <div class="hero-item hero-item--float">
+                      <span class="hi-front"></span><span class="hi-top"></span><span class="hi-side"></span>
+                    </div>
+                    <span class="wait-mark" data-at="0" data-until="1">รอ</span>
+                  </div>
+
+                  <div class="pair-node">
+                    <div class="person person--dim">
+                      <span class="p-head"></span><span class="p-body"></span>
+                    </div>
+                    <span class="pair-label">ผู้รับ</span>
+                  </div>
+                </div>
+
+                <div class="locker-unit" data-at="2">
+                  <span class="locker-slot"></span>
+                  <span class="locker-body"></span>
+                  <span class="locker-tag">LabMate Secure Locker</span>
+                </div>
+              </div>
+
+              <!-- ACT B: workflow -->
+              <div class="act act--flow" data-at="5" data-until="9">
+                <div class="flow-tracker">
+                  <div class="hero-item hero-item--rail">
+                    <span class="hi-front"></span><span class="hi-top"></span><span class="hi-side"></span>
+                  </div>
+                </div>
+                <div class="flow-rail">
+                  <div class="flow-step" data-at="5">
+                    <span class="fs-dot"></span>
+                    <span class="fs-title">ยืนยันผู้ส่ง</span>
+                    <span class="fs-state">VERIFIED</span>
+                  </div>
+                  <div class="flow-step" data-at="6">
+                    <span class="fs-dot"></span>
+                    <span class="fs-title">ฝากของ</span>
+                    <span class="fs-state">IN LOCKER</span>
+                  </div>
+                  <div class="flow-step" data-at="7">
+                    <span class="fs-dot"></span>
+                    <span class="fs-title">Secure Locker</span>
+                    <span class="fs-state">CLOSED</span>
+                  </div>
+                  <div class="flow-step" data-at="8">
+                    <span class="fs-dot"></span>
+                    <span class="fs-title">ระบบดูแลสถานะ</span>
+                    <span class="fs-state fs-state--live">MISSION ACTIVE</span>
+                  </div>
+                  <div class="flow-step" data-at="9">
+                    <span class="fs-dot"></span>
+                    <span class="fs-title">ยืนยันผู้รับ</span>
+                    <span class="fs-state">MISSION COMPLETE</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ACT C: physical-to-digital -->
+              <div class="act act--edge" data-at="10">
+                <div class="pd-layer pd-layer--real">
+                  <span class="pd-caption">โลกจริง</span>
+                  <div class="pd-items">
+                    <span>Locker</span><span>Sensor</span><span>Actuator</span>
+                  </div>
+                </div>
+
+                <div class="pd-pulse"><span class="pulse-dot"></span></div>
+
+                <div class="pd-layer pd-layer--edge">
+                  <span class="pd-edge-name">TESAIoT Edge</span>
+                </div>
+
+                <div class="pd-pulse"><span class="pulse-dot pulse-dot--late"></span></div>
+
+                <div class="pd-layer pd-layer--digital">
+                  <span class="pd-caption">ระบบดิจิทัล</span>
+                  <div class="pd-items">
+                    <span>Mission</span><span>Event</span><span>Dashboard</span>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div class="bridge" aria-hidden="true">
-              <div class="bridge-layer">
-                <span>ของจริง / Locker</span>
-              </div>
-              <span class="bridge-down">↓</span>
-              <div class="bridge-layer bridge-layer--core">
-                <span>TESAIoT Edge</span>
-              </div>
-              <span class="bridge-down">↓</span>
-              <div class="bridge-layer">
-                <span>Mission / Dashboard</span>
-              </div>
+            <div class="msg">
+              <h1 class="headline headline--soft" data-at="1" data-until="2">
+                ถ้าเราไม่ต้องให้ทุกคน<br />มารอกันทุกขั้นล่ะ?
+              </h1>
+              <h1 class="headline" data-at="3" data-until="3">แทนที่จะฝากของกับคน</h1>
+              <h1 class="headline headline--hero" data-at="4" data-until="4">เราฝากของกับระบบ</h1>
+              <p class="msg-sub" data-at="5" data-until="9">Asynchronous Secure Delivery</p>
+              <h1 class="headline headline--soft" data-at="10">
+                TESAIoT เชื่อมสิ่งที่เกิดขึ้นจริง<br />เข้ากับสถานะในระบบ
+              </h1>
             </div>
-            <p class="bridge-note">
-              TESAIoT Edge<br />
-              เชื่อมสิ่งที่เกิดขึ้นจริงเข้ากับระบบดิจิทัล
-            </p>
           </div>
         </section>
 
-        <!-- SCENE 3 — Evidence / prototype + live demo -->
-        <section class="scene scene-3" data-scene="2" aria-label="สิ่งที่สร้างจริง" hidden>
-          <div class="scene-content scene-content--proof">
-            <h1 class="headline">
-              วันนี้<br />
-              เราทำ Workflow นี้<br />
-              ให้เกิดขึ้นจริงแล้ว
-            </h1>
+        <!-- ============================================================
+             SCENE 3 — CURRENT PROTOTYPE / LIVE DEMO
+             ============================================================ -->
+        <section class="scene scene-3" data-scene="2" data-beat="0" data-stage="proof" aria-label="ต้นแบบปัจจุบัน" hidden>
+          <div class="scene-grid">
+            <p class="kicker"><span class="tag tag--now">ต้นแบบปัจจุบัน</span></p>
 
-            <div class="proof-layout">
+            <div class="world world--proof">
               <div class="proof-visual">
                 <div class="product-frame" id="mission-card">
                   <img
                     src="/assets/labmate-placeholder.png"
-                    alt="LabMate Secure Rover / Secure Locker"
+                    alt="LabMate Secure Locker prototype"
                     class="product-image"
-                    width="720"
-                    height="450"
+                    width="960"
+                    height="600"
                     loading="eager"
                     decoding="async"
                   />
                   <div class="product-fallback" aria-hidden="true">
                     <svg class="logo-mark" viewBox="0 0 64 64" fill="none">
-                      <rect x="8" y="20" width="48" height="28" rx="4" stroke="currentColor" stroke-width="2" />
+                      <rect x="8" y="20" width="48" height="28" rx="3" stroke="currentColor" stroke-width="2" />
                       <circle cx="20" cy="48" r="6" stroke="currentColor" stroke-width="2" />
                       <circle cx="44" cy="48" r="6" stroke="currentColor" stroke-width="2" />
                       <path d="M16 20V14h32v6" stroke="currentColor" stroke-width="2" />
                     </svg>
                     <span>LabMate Secure Locker</span>
                   </div>
-                  <div class="cargo cargo--enter" aria-hidden="true">
-                    <span class="cargo-box"></span>
+                  <div class="hero-item hero-item--dock" data-at="1" aria-hidden="true">
+                    <span class="hi-front"></span><span class="hi-top"></span><span class="hi-side"></span>
                   </div>
                 </div>
               </div>
 
               <ol class="proof-checks">
-                <li class="proof-check" data-node="0"><span>①</span><span>ยืนยันผู้ส่ง</span></li>
-                <li class="proof-check" data-node="1"><span>②</span><span>ควบคุม Locker</span></li>
-                <li class="proof-check" data-node="2"><span>③</span><span>Dashboard แสดงสถานะ</span></li>
-                <li class="proof-check" data-node="3"><span>④</span><span>ยืนยันผู้รับ</span></li>
+                <li class="proof-check" data-at="1"><span class="pc-mark">✓</span><span>ยืนยันผู้ส่ง</span></li>
+                <li class="proof-check" data-at="2"><span class="pc-mark">✓</span><span>ควบคุม Locker</span></li>
+                <li class="proof-check" data-at="3"><span class="pc-mark">✓</span><span>แสดงสถานะ</span></li>
+                <li class="proof-check" data-at="4"><span class="pc-mark">✓</span><span>ยืนยันผู้รับ</span></li>
               </ol>
             </div>
 
-            <div class="demo-cue" id="demo-cue">
-              <p class="demo-cue-title">LIVE SYSTEM DEMO</p>
-              <p class="demo-cue-detail">ดูการส่งหนึ่งครั้ง ตั้งแต่ผู้ส่งจนถึงผู้รับ</p>
-            </div>
-          </div>
-        </section>
-
-        <!-- SCENE 4 — Introduce Handoff + scale -->
-        <section class="scene scene-4" data-scene="3" aria-label="Handoff และการขยาย" hidden>
-          <div class="scene-content scene-content--scale">
-            <h1 class="headline">
-              สิ่งที่เราพิสูจน์<br />
-              ไม่ใช่แค่ Locker
-            </h1>
-            <p class="sub-beat">
-              แต่คือจุดที่ความรับผิดชอบของของ<br />
-              เปลี่ยนจากคนหนึ่งไปอีกคนหนึ่ง
-            </p>
-
-            <div class="handoff-intro" aria-hidden="true">
-              <span>ผู้ส่ง</span>
-              <span class="vline"></span>
-              <div class="cargo cargo--tiny"><span class="cargo-box"></span></div>
-              <span class="vline"></span>
-              <span class="handoff-dot" title="Handoff">●</span>
-              <span class="vline"></span>
-              <span>ผู้รับ</span>
-            </div>
-
-            <p class="handoff-define">
-              Handoff =<br />
-              จุดที่สินค้าเปลี่ยนผู้รับผิดชอบ
-            </p>
-            <p class="handoff-point">
-              ถ้าเราทำให้ 1 Handoff ตรวจสอบได้<br />
-              หลักการเดียวกันก็ทำซ้ำกับจุดถัดไปได้
-            </p>
-
-            <div class="scale-world" id="scale-world">
-              <div class="scale-phase scale-phase--one" data-phase="0">
-                <div class="chain-simple">
-                  <span>LAB A</span>
-                  <span class="dot">●</span>
-                  <span>LAB B</span>
-                </div>
-                <span class="phase-cap">1 Handoff</span>
-              </div>
-
-              <div class="scale-phase scale-phase--many" data-phase="1">
-                <div class="chain-grow">
-                  <span>LAB</span><span class="dot">●</span>
-                  <span>Storage</span><span class="dot">●</span>
-                  <span>Building</span><span class="dot">●</span>
-                  <span>Vehicle</span><span class="dot">●</span>
-                  <span>Receiver</span>
-                </div>
-                <span class="phase-cap">หลาย Handoff ต่อกันเป็น Workflow ได้</span>
-              </div>
-
-              <div class="scale-phase scale-phase--chain" data-phase="2">
-                <span class="future-badge">อนาคต</span>
-                <div class="chain-grow chain-grow--wide">
-                  <span>Sender</span><span class="dot">●</span>
-                  <span>Pickup</span><span class="dot">●</span>
-                  <span>Hub</span><span class="dot">●</span>
-                  <span>Vehicle</span><span class="dot">●</span>
-                  <span>Receiver</span>
-                </div>
-                <span class="phase-cap">● = Handoff</span>
+            <div class="msg msg--stack">
+              <h1 class="headline" data-at="0">
+                วันนี้ เราทำ Core Workflow นี้ ให้เกิดขึ้นจริงแล้ว
+              </h1>
+              <div class="demo-cue" id="demo-cue" data-at="5">
+                <p class="demo-cue-title">LIVE SYSTEM DEMO</p>
+                <p class="demo-cue-detail">หนึ่ง Mission ตั้งแต่ผู้ส่งถึงผู้รับ</p>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- SCENE 5 — Vision + close -->
-        <section class="scene scene-5" data-scene="4" aria-label="วิสัยทัศน์" hidden>
-          <div class="scene-content scene-content--vision">
-            <h1 class="headline">
-              จากการส่งของใน Lab<br />
-              สู่เครือข่ายการส่งมอบ<br />
-              ที่ตรวจสอบได้
-            </h1>
+        <!-- ============================================================
+             SCENE 4 — WHY EDGE / SENSOR MATTERS
+             ============================================================ -->
+        <section class="scene scene-4" data-scene="3" data-beat="0" data-stage="object" aria-label="ทำไม Edge และ Sensor จึงสำคัญ" hidden>
+          <div class="scene-grid">
+            <p class="kicker">
+              <span class="tag tag--next" data-at="2">Sensor Expansion · Next Capability</span>
+            </p>
 
-            <div class="net-map" aria-hidden="true">
-              <span class="net-node">Secure Locker</span>
-              <span class="net-link"></span>
-              <span class="net-node">Facility</span>
-              <span class="net-link"></span>
-              <span class="net-node">Vehicle</span>
-              <span class="net-link"></span>
-              <span class="net-node">Hub</span>
-              <span class="net-link"></span>
-              <span class="net-node">Receiver</span>
+            <div class="world world--edge" aria-hidden="true">
+              <!-- ACT A: questions around the object -->
+              <div class="act act--questions" data-at="0" data-until="5">
+                <div class="object-core">
+                  <div class="locker-unit locker-unit--center is-on">
+                    <span class="locker-slot"></span>
+                    <span class="locker-body"></span>
+                  </div>
+                  <div class="hero-item hero-item--inside">
+                    <span class="hi-front"></span><span class="hi-top"></span><span class="hi-side"></span>
+                  </div>
+                </div>
+
+                <div class="q-marker q-marker--1" data-at="2">
+                  <span class="q-no">01</span>
+                  <span class="q-text">ใครเข้าถึงของ?</span>
+                  <span class="q-dim">Identity</span>
+                </div>
+                <div class="q-marker q-marker--2" data-at="3">
+                  <span class="q-no">02</span>
+                  <span class="q-text">กล่องเปิดหรือปิด?</span>
+                  <span class="q-dim">Door State</span>
+                </div>
+                <div class="q-marker q-marker--3" data-at="4">
+                  <span class="q-no">03</span>
+                  <span class="q-text">ของถูกกระแทกหรือเอียงไหม?</span>
+                  <span class="q-dim">Impact / Tilt</span>
+                </div>
+                <div class="q-marker q-marker--4" data-at="5">
+                  <span class="q-no">04</span>
+                  <span class="q-text">สภาพแวดล้อมเป็นอย่างไร?</span>
+                  <span class="q-dim">Environment</span>
+                </div>
+              </div>
+
+              <!-- ACT B: raw → edge → event → mission -->
+              <div class="act act--pipeline" data-at="6">
+                <div class="pipe-col pipe-col--raw" data-at="6">
+                  <span class="pipe-cap">สัญญาณดิบ</span>
+                  <span class="raw">Acceleration</span>
+                  <span class="raw">Temperature</span>
+                  <span class="raw">Door Signal</span>
+                </div>
+
+                <div class="pipe-arrow" data-at="7"><span class="pulse-dot"></span></div>
+
+                <div class="pipe-col pipe-col--edge" data-at="7">
+                  <span class="pipe-edge">TESAIoT Edge</span>
+                </div>
+
+                <div class="pipe-arrow" data-at="8"><span class="pulse-dot pulse-dot--late"></span></div>
+
+                <div class="pipe-col pipe-col--event" data-at="8">
+                  <span class="pipe-cap">เหตุการณ์ที่ใช้งานได้</span>
+                  <span class="evt">DOOR OPEN</span>
+                  <span class="evt">IMPACT EVENT</span>
+                  <span class="evt">CONDITION EVENT</span>
+                  <span class="evt evt--mission">MISSION #001</span>
+                </div>
+              </div>
             </div>
 
-            <div class="scale-labels">
-              <div class="scale-label">
-                <span class="sl-phase">วันนี้</span>
-                <span>Secure Locker</span>
+            <div class="msg">
+              <h1 class="headline headline--soft" data-at="1" data-until="5">
+                ถ้าเราฝากของไว้กับระบบ<br />เราจะไว้ใจระบบนั้นได้อย่างไร?
+              </h1>
+              <h1 class="headline" data-at="9" data-until="9">Sensor ไม่ได้มีไว้แค่โชว์ค่า</h1>
+              <h1 class="headline headline--hero" data-at="10">
+                แต่ทำให้ระบบรู้ว่า<br />เกิดอะไรขึ้นกับของจริง
+              </h1>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             SCENE 5 — BUSINESS / LOGISTICS SCALE
+             ============================================================ -->
+        <section class="scene scene-5" data-scene="4" data-beat="0" data-stage="z0" aria-label="การขยายเชิงธุรกิจ" hidden>
+          <div class="scene-grid">
+            <p class="kicker">
+              <span data-at="0" data-until="3">ขยายภาพ</span>
+              <span class="tag tag--future" data-at="5" data-until="6">Future</span>
+            </p>
+
+            <div class="world world--macro" aria-hidden="true">
+              <!-- ACT 1: zoom out map -->
+              <div class="macro" data-at="0" data-until="3">
+                <div class="mz mz--pair" data-at="0" data-until="0">
+                  <span class="mz-node">LAB A</span><span class="hdot">●</span><span class="mz-node">LAB B</span>
+                </div>
+
+                <div class="mz mz--labs" data-at="1" data-until="1">
+                  <span class="mz-node">LAB</span><span class="mz-node">LAB</span>
+                  <span class="mz-node">LAB</span><span class="mz-node">LAB</span>
+                  <span class="mz-hub">LabMate</span>
+                </div>
+
+                <div class="mz mz--campus" data-at="2" data-until="2">
+                  <span class="mz-block">อาคาร A</span>
+                  <span class="mz-block">อาคาร B</span>
+                  <span class="mz-block">Storage</span>
+                  <span class="mz-hub">LabMate</span>
+                </div>
+
+                <div class="mz mz--chain" data-at="3" data-until="3">
+                  <span class="mz-node">Sender</span><span class="hdot">●</span>
+                  <span class="mz-node">Pickup</span><span class="hdot">●</span>
+                  <span class="mz-node">Facility</span><span class="hdot">●</span>
+                  <span class="mz-node">Vehicle</span><span class="hdot">●</span>
+                  <span class="mz-node">Hub</span><span class="hdot">●</span>
+                  <span class="mz-node">Receiver</span>
+                </div>
               </div>
-              <div class="scale-label">
-                <span class="sl-phase">ต่อไป</span>
-                <span>หลายจุดส่งมอบ</span>
+
+              <!-- ACT 2: business layer -->
+              <div class="act act--biz" data-at="4" data-until="4">
+                <div class="biz-stack">
+                  <span class="biz-layer">ระบบ Logistics เดิม</span>
+                  <span class="biz-link">↕</span>
+                  <span class="biz-layer biz-layer--core">LabMate Platform</span>
+                  <span class="biz-link">↕</span>
+                  <span class="biz-layer">LabMate Edge Nodes</span>
+                  <span class="biz-link">↕</span>
+                  <span class="biz-layer">หน้างานจริง</span>
+                </div>
+                <ul class="biz-value">
+                  <li>ลดงานประสาน</li>
+                  <li>เห็นสถานะของ Physical Workflow</li>
+                  <li>ตรวจสอบเหตุผิดปกติได้ง่ายขึ้น</li>
+                  <li>เชื่อมข้อมูลหน้างานเข้าระบบเดิม</li>
+                </ul>
               </div>
-              <div class="scale-label scale-label--future">
-                <span class="sl-phase">อนาคต</span>
-                <span>Logistics Network</span>
+
+              <!-- ACT 3: edge nodes + capability strip -->
+              <div class="act act--nodes" data-at="5" data-until="5">
+                <div class="node-trio">
+                  <div class="edge-node">
+                    <span class="en-name">Locker Node</span>
+                    <span class="en-role">ส่งมอบภายในอย่างปลอดภัย</span>
+                  </div>
+                  <div class="edge-node">
+                    <span class="en-name">Vehicle Node</span>
+                    <span class="en-role">มองเห็นการขนส่งจริง</span>
+                  </div>
+                  <div class="edge-node">
+                    <span class="en-name">Facility / Hub Node</span>
+                    <span class="en-role">ติดตาม Workflow หน้างาน</span>
+                  </div>
+                </div>
+                <div class="tech-strip">
+                  <span class="tech-name">QWA309 / TESAIoT Edge</span>
+                  <span class="tech-chip">GPIO<i>Locker / Sensor</i></span>
+                  <span class="tech-chip">CAN<i>Vehicle</i></span>
+                  <span class="tech-chip">RS-485<i>Industrial</i></span>
+                  <span class="tech-chip">Camera<i>Visual</i></span>
+                  <span class="tech-chip">Edge AI<i>Assistance</i></span>
+                </div>
+              </div>
+
+              <!-- ACT 4: future AI -->
+              <div class="act act--ai" data-at="6" data-until="6">
+                <div class="ai-trio">
+                  <div class="ai-card">
+                    <span class="ai-q">“ของชิ้นถัดไปอยู่ไหน?”</span>
+                    <span class="ai-a">Zone B2</span>
+                  </div>
+                  <div class="ai-card">
+                    <span class="ai-q">AI-assisted Loading</span>
+                    <span class="ai-a">วาง Parcel นี้ Zone B2</span>
+                  </div>
+                  <div class="ai-card">
+                    <span class="ai-q">Exception Intelligence</span>
+                    <span class="ai-a">พบ Impact ระหว่าง Mission</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ACT 5: calm network + hero item return -->
+              <div class="act act--final" data-at="7">
+                <div class="final-net" data-at="7" data-until="8">
+                  <span class="fn-node">Secure Locker</span><span class="fn-link"></span>
+                  <span class="fn-node">Facility</span><span class="fn-link"></span>
+                  <span class="fn-node">Vehicle</span><span class="fn-link"></span>
+                  <span class="fn-node">Hub</span><span class="fn-link"></span>
+                  <span class="fn-node">Receiver</span>
+                </div>
+                <div class="hero-item hero-item--return" data-at="9">
+                  <span class="hi-front"></span><span class="hi-top"></span><span class="hi-side"></span>
+                </div>
               </div>
             </div>
 
-            <div class="tech-strip">
-              <p class="tech-intro">QWA309 / TESAIoT Edge · เปิดทางให้ต่อยอด</p>
-              <div class="tech-chips">
-                <span>GPIO</span>
-                <span class="chip-future">CAN · อนาคต</span>
-                <span class="chip-future">RS-485 · อนาคต</span>
-                <span class="chip-future">Camera · อนาคต</span>
-                <span class="chip-future">Edge AI · อนาคต</span>
+            <div class="msg">
+              <p class="msg-sub" data-at="1" data-until="1">หลาย Mission</p>
+              <p class="msg-sub" data-at="2" data-until="2">Internal Logistics</p>
+              <div class="handoff-legend" data-at="3" data-until="3">
+                <p class="hl-line"><span class="hdot">●</span> Handoff</p>
+                <p class="hl-def">Handoff = จุดที่สินค้าเปลี่ยนผู้รับผิดชอบ</p>
               </div>
-            </div>
-
-            <div class="closing-block">
-              <p class="closing-statement">
-                ของเปลี่ยนมือ<br />
-                ความรับผิดชอบต้องไม่หายไป
-              </p>
-              <p class="closing-brand">LabMate</p>
-              <p class="closing-en">Every Handoff Becomes Traceable.</p>
+              <p class="msg-sub" data-at="4" data-until="4">Physical Workflow Intelligence Layer</p>
+              <p class="msg-sub" data-at="5" data-until="6">แนวทางต่อยอด · Future</p>
+              <h1 class="headline headline--soft" data-at="7" data-until="7">
+                เราไม่ได้สร้างระบบใหม่<br />เพื่อแทน Logistics ที่มีอยู่
+              </h1>
+              <h1 class="headline" data-at="8" data-until="8">
+                เราเพิ่ม Intelligence<br />ให้ Physical Workflow ที่มีอยู่แล้ว
+              </h1>
+              <h1 class="headline headline--soft" data-at="9" data-until="9">จากการส่งของที่ต้องรอกัน</h1>
+              <h1 class="headline headline--hero" data-at="10" data-until="10">
+                สู่การส่งมอบ<br />ที่ระบบช่วยดูแลและตรวจสอบได้
+              </h1>
+              <div class="closing" data-at="11">
+                <p class="closing-brand">LABMATE</p>
+                <p class="closing-en">Every Handoff Becomes Traceable.</p>
+              </div>
             </div>
           </div>
         </section>

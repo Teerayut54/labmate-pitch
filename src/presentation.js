@@ -1,37 +1,72 @@
 /**
- * Presentation controller: scene state, navigation, cinematic enter/exit hooks, timer.
- * Reliability-first: deterministic scene index, transition lock, reduced-motion.
- * No visibilitychange reset — Scene 3 survives tab switches for live demo.
+ * Presentation controller.
+ *
+ * Scenes are choreographed as "beats": each scene declares beat timings, and the
+ * controller reveals elements tagged with data-at / data-until as beats advance.
+ * All beat timers belong to the active scene only and are cleared on every scene
+ * change, so backward navigation, number jumps and restart always replay cleanly.
+ *
+ * There is no visibilitychange handling on purpose: Scene 3 must survive the
+ * presenter switching to the live Dashboard tab and back.
  */
 
 const TOTAL_SCENES = 5;
-const TRANSITION_MS = 700;
+const TRANSITION_MS = 780;
 const TRANSITION_MS_REDUCED = 200;
-const PROOF_NODE_DELAY = 300;
-const SCALE_PHASE_MS = 750;
-const SCENE5_CLOSE_MS = 1000;
 
-const CAMERA_BY_SCENE = ['close', 'handoff', 'mission', 'network', 'vision'];
+/** Beat start times (ms) per scene, relative to scene enter. Beat 0 is immediate. */
+const SCENE_BEATS = [
+  [0, 600, 1300, 2100, 2900, 3600, 5400, 6400, 7300, 8400, 9800],
+  [0, 700, 2000, 3200, 4300, 5700, 6400, 7100, 7800, 8600, 9900, 11200],
+  [0, 500, 950, 1400, 1850, 2500],
+  [0, 700, 1600, 2400, 3200, 4000, 5300, 6200, 7100, 8200, 9400],
+  [0, 1300, 2700, 4100, 6300, 8700, 10800, 12800, 14300, 15800, 17300, 18800],
+];
+
+const CAMERA_BY_SCENE = ['lab', 'reveal', 'proof', 'edge', 'macro'];
+
+/** Camera stage per scene, driven by the current beat. */
+function stageFor(sceneIndex, beat) {
+  switch (sceneIndex) {
+    case 0:
+      if (beat <= 4) return 'a';
+      if (beat <= 6) return 'travel';
+      if (beat === 7) return 'b';
+      return 'return';
+    case 1:
+      if (beat <= 1) return 'freeze';
+      if (beat <= 4) return 'locker';
+      if (beat <= 9) return 'flow';
+      return 'edge';
+    case 2:
+      return 'proof';
+    case 3:
+      return beat <= 5 ? 'object' : 'pipeline';
+    case 4:
+      if (beat <= 3) return `z${beat}`;
+      if (beat <= 6) return 'nodes';
+      return 'close';
+    default:
+      return 'a';
+  }
+}
 
 export function createPresentation(root) {
   const scenes = Array.from(root.querySelectorAll('.scene'));
   const progressEl = root.querySelector('#progress');
   const timerEl = root.querySelector('#timer');
   const timerStartBtn = root.querySelector('#timer-start');
-  const missionCard = root.querySelector('#mission-card');
-  const demoCue = root.querySelector('#demo-cue');
-  const scaleWorld = root.querySelector('#scale-world');
-  const proofChecks = () => root.querySelectorAll('.proof-check[data-node]');
 
   const params = new URLSearchParams(window.location.search);
   const timerEnabled = params.get('timer') === '1';
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const frozenBeat = params.has('beat') ? Math.max(0, Number(params.get('beat')) || 0) : null;
+  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let prefersReducedMotion = motionQuery.matches;
 
   let currentScene = 0;
   let isTransitioning = false;
   let transitionTimer = null;
-  let missionTimers = [];
-  let sceneFxTimers = [];
+  let beatTimers = [];
 
   let timerStarted = false;
   let timerOrigin = 0;
@@ -42,15 +77,15 @@ export function createPresentation(root) {
     timerStartBtn.hidden = false;
   }
 
+  /* ---------- helpers ---------- */
+
   function pad2(n) {
     return String(n).padStart(2, '0');
   }
 
   function formatElapsed(ms) {
     const totalSec = Math.floor(ms / 1000);
-    const m = Math.floor(totalSec / 60);
-    const s = totalSec % 60;
-    return `${pad2(m)}:${pad2(s)}`;
+    return `${pad2(Math.floor(totalSec / 60))}:${pad2(totalSec % 60)}`;
   }
 
   function tickTimer() {
@@ -73,135 +108,77 @@ export function createPresentation(root) {
     progressEl.textContent = `${pad2(currentScene + 1)} / ${pad2(TOTAL_SCENES)}`;
   }
 
-  function setCamera(sceneIndex) {
-    root.dataset.camera = CAMERA_BY_SCENE[sceneIndex] || 'close';
+  function clearBeatTimers() {
+    beatTimers.forEach((id) => clearTimeout(id));
+    beatTimers = [];
   }
 
-  function clearMissionTimers() {
-    missionTimers.forEach((id) => clearTimeout(id));
-    missionTimers = [];
+  function lastBeat(sceneIndex) {
+    return (SCENE_BEATS[sceneIndex] || [0]).length - 1;
   }
 
-  function clearSceneFxTimers() {
-    sceneFxTimers.forEach((id) => clearTimeout(id));
-    sceneFxTimers = [];
-  }
+  /* ---------- beat engine ---------- */
 
-  function resetMission() {
-    clearMissionTimers();
-    proofChecks().forEach((node) => {
-      node.classList.remove('is-active', 'is-done');
-    });
-    if (missionCard) missionCard.classList.remove('is-loaded');
-    if (demoCue) demoCue.classList.remove('is-visible');
-  }
-
-  function playMission() {
-    resetMission();
-    const nodes = proofChecks();
-    if (missionCard) missionCard.classList.add('is-loaded');
-
-    if (prefersReducedMotion) {
-      nodes.forEach((node) => node.classList.add('is-done'));
-      if (demoCue) demoCue.classList.add('is-visible');
-      return;
-    }
-
-    nodes.forEach((node, i) => {
-      const t1 = window.setTimeout(() => {
-        if (currentScene !== 2) return;
-        nodes.forEach((n, j) => {
-          n.classList.toggle('is-done', j < i);
-          n.classList.toggle('is-active', j === i);
-        });
-        if (i === nodes.length - 1) {
-          const t2 = window.setTimeout(() => {
-            if (currentScene !== 2) return;
-            node.classList.remove('is-active');
-            node.classList.add('is-done');
-            if (demoCue) demoCue.classList.add('is-visible');
-          }, 360);
-          missionTimers.push(t2);
-        }
-      }, 420 + i * PROOF_NODE_DELAY);
-      missionTimers.push(t1);
-    });
-  }
-
-  function resetScalePhases() {
-    if (!scaleWorld) return;
-    scaleWorld.dataset.phase = '0';
-  }
-
-  function playScaleZoom() {
-    if (!scaleWorld) return;
-    resetScalePhases();
-
-    if (prefersReducedMotion) {
-      scaleWorld.dataset.phase = '2';
-      return;
-    }
-
-    for (let phase = 0; phase <= 2; phase += 1) {
-      const t = window.setTimeout(() => {
-        if (currentScene !== 3) return;
-        scaleWorld.dataset.phase = String(phase);
-      }, phase * SCALE_PHASE_MS);
-      sceneFxTimers.push(t);
-    }
-  }
-
-  function resetSceneFx(keepIndex) {
-    clearSceneFxTimers();
-    scenes.forEach((scene, i) => {
-      if (i === keepIndex) return;
-      scene.classList.remove('is-entered', 'is-closing', 'is-animating', 'is-settled');
-    });
-    resetScalePhases();
-  }
-
-  function enterSceneFx(index) {
-    const scene = scenes[index];
+  function applyBeat(sceneIndex, beat) {
+    const scene = scenes[sceneIndex];
     if (!scene) return;
 
-    scene.classList.remove('is-entered', 'is-closing', 'is-settled');
-    scene.classList.add('is-animating');
-    void scene.offsetWidth;
+    scene.dataset.beat = String(beat);
+    scene.dataset.stage = stageFor(sceneIndex, beat);
 
-    if (prefersReducedMotion) {
-      scene.classList.add('is-entered', 'is-settled');
-      scene.classList.remove('is-animating');
-      if (index === 3 && scaleWorld) scaleWorld.dataset.phase = '2';
-      if (index === 4) scene.classList.add('is-closing');
+    scene.querySelectorAll('[data-at], [data-until]').forEach((el) => {
+      const at = el.dataset.at === undefined ? 0 : Number(el.dataset.at);
+      const until = el.dataset.until === undefined ? Infinity : Number(el.dataset.until);
+      el.classList.toggle('is-on', beat >= at && beat <= until);
+    });
+  }
+
+  function playBeats(sceneIndex) {
+    clearBeatTimers();
+
+    const beats = SCENE_BEATS[sceneIndex] || [0];
+
+    // ?beat=N freezes a scene on one beat (rehearsal / layout checking).
+    if (frozenBeat !== null) {
+      applyBeat(sceneIndex, Math.min(frozenBeat, beats.length - 1));
       return;
     }
 
-    sceneFxTimers.push(
-      window.setTimeout(() => {
-        if (currentScene !== index) return;
-        scene.classList.add('is-entered');
-      }, 40)
-    );
-
-    sceneFxTimers.push(
-      window.setTimeout(() => {
-        if (currentScene !== index) return;
-        scene.classList.remove('is-animating');
-        scene.classList.add('is-settled');
-      }, TRANSITION_MS)
-    );
-
-    if (index === 3) playScaleZoom();
-
-    if (index === 4) {
-      sceneFxTimers.push(
-        window.setTimeout(() => {
-          if (currentScene !== 4) return;
-          scene.classList.add('is-closing');
-        }, SCENE5_CLOSE_MS)
-      );
+    if (prefersReducedMotion) {
+      applyBeat(sceneIndex, beats.length - 1);
+      return;
     }
+
+    applyBeat(sceneIndex, 0);
+
+    beats.forEach((delay, beat) => {
+      if (beat === 0) return;
+      const id = window.setTimeout(() => {
+        if (currentScene !== sceneIndex) return;
+        applyBeat(sceneIndex, beat);
+      }, delay);
+      beatTimers.push(id);
+    });
   }
+
+  /** Presenter shortcut: land on the final beat of the current scene. */
+  function skipToEnd() {
+    clearBeatTimers();
+    applyBeat(currentScene, lastBeat(currentScene));
+  }
+
+  function replayBeats() {
+    playBeats(currentScene);
+  }
+
+  function resetScene(sceneIndex) {
+    const scene = scenes[sceneIndex];
+    if (!scene) return;
+    scene.classList.remove('is-entered', 'is-settled');
+    applyBeat(sceneIndex, 0);
+  }
+
+  /* ---------- scene transitions ---------- */
 
   function applySceneClasses(from, to) {
     scenes.forEach((scene, i) => {
@@ -220,9 +197,21 @@ export function createPresentation(root) {
       scene.hidden = i !== to;
       scene.classList.toggle('is-active', i === to);
     });
+    const scene = scenes[to];
+    if (scene) scene.classList.add('is-settled');
     isTransitioning = false;
     transitionTimer = null;
-    if (to === 2) playMission();
+  }
+
+  function enterScene(index) {
+    const scene = scenes[index];
+    if (!scene) return;
+
+    scene.classList.remove('is-entered', 'is-settled');
+    void scene.offsetWidth;
+    scene.classList.add('is-entered');
+
+    playBeats(index);
   }
 
   function goTo(index, options = {}) {
@@ -231,29 +220,27 @@ export function createPresentation(root) {
 
     if (!force && (isTransitioning || nextIndex === currentScene)) return;
 
-    if (timerEnabled && currentScene === 0 && nextIndex === 1) {
-      startTimer();
-    }
-
-    if (currentScene === 2 && nextIndex !== 2) {
-      resetMission();
-    }
+    if (timerEnabled && currentScene === 0 && nextIndex === 1) startTimer();
 
     const from = currentScene;
     currentScene = nextIndex;
-    updateProgress();
-    setCamera(nextIndex);
-    resetSceneFx(nextIndex);
 
-    const duration = prefersReducedMotion ? TRANSITION_MS_REDUCED : TRANSITION_MS;
-    root.classList.toggle('reduced-motion', prefersReducedMotion);
+    clearBeatTimers();
+    scenes.forEach((_, i) => {
+      if (i !== nextIndex) resetScene(i);
+    });
+
+    updateProgress();
+    root.dataset.camera = CAMERA_BY_SCENE[nextIndex] || 'lab';
     root.dataset.direction = nextIndex >= from ? 'forward' : 'back';
+    root.classList.toggle('reduced-motion', prefersReducedMotion);
 
     isTransitioning = true;
     applySceneClasses(from, nextIndex);
-    enterSceneFx(nextIndex);
+    enterScene(nextIndex);
 
     if (transitionTimer) clearTimeout(transitionTimer);
+    const duration = prefersReducedMotion ? TRANSITION_MS_REDUCED : TRANSITION_MS;
     transitionTimer = window.setTimeout(() => finishTransition(nextIndex), duration);
   }
 
@@ -266,7 +253,6 @@ export function createPresentation(root) {
   }
 
   function restart() {
-    if (isTransitioning) return;
     goTo(0, { force: true });
   }
 
@@ -276,9 +262,11 @@ export function createPresentation(root) {
         await document.documentElement.requestFullscreen();
       }
     } catch {
-      // Fullscreen may be blocked; presentation still works.
+      // Fullscreen may be blocked by the browser; the deck still works.
     }
   }
+
+  /* ---------- input ---------- */
 
   function onKeyDown(e) {
     if (e.key === 'Escape') return;
@@ -296,6 +284,14 @@ export function createPresentation(root) {
       case 'PageUp':
         e.preventDefault();
         prev();
+        break;
+      case 'ArrowDown':
+        e.preventDefault();
+        skipToEnd();
+        break;
+      case 'ArrowUp':
+        e.preventDefault();
+        replayBeats();
         break;
       case 'Home':
         e.preventDefault();
@@ -328,10 +324,20 @@ export function createPresentation(root) {
     }
   }
 
+  function onMotionPreferenceChange(e) {
+    prefersReducedMotion = e.matches;
+    root.classList.toggle('reduced-motion', prefersReducedMotion);
+    playBeats(currentScene);
+  }
+
   function bind() {
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('wheel', (e) => e.preventDefault(), { passive: false });
     document.addEventListener('selectstart', (e) => e.preventDefault());
+
+    if (typeof motionQuery.addEventListener === 'function') {
+      motionQuery.addEventListener('change', onMotionPreferenceChange);
+    }
 
     if (timerStartBtn) {
       timerStartBtn.addEventListener('click', (e) => {
@@ -349,20 +355,37 @@ export function createPresentation(root) {
     }
   }
 
-  function init() {
-    root.classList.add('is-ready');
-    if (prefersReducedMotion) root.classList.add('reduced-motion');
-
-    scenes.forEach((scene, i) => {
-      scene.hidden = i !== 0;
-      scene.classList.toggle('is-active', i === 0);
-    });
-
-    setCamera(0);
-    updateProgress();
-    bind();
-    enterSceneFx(0);
+  function destroy() {
+    clearBeatTimers();
+    if (transitionTimer) clearTimeout(transitionTimer);
+    if (timerRaf) cancelAnimationFrame(timerRaf);
+    document.removeEventListener('keydown', onKeyDown);
+    if (typeof motionQuery.removeEventListener === 'function') {
+      motionQuery.removeEventListener('change', onMotionPreferenceChange);
+    }
   }
 
-  return { init, goTo, next, prev, restart };
+  function init() {
+    root.classList.add('is-ready');
+    root.classList.toggle('reduced-motion', prefersReducedMotion);
+
+    const startScene = Math.max(
+      0,
+      Math.min(TOTAL_SCENES - 1, (Number(params.get('scene')) || 1) - 1)
+    );
+
+    scenes.forEach((scene, i) => {
+      scene.hidden = i !== startScene;
+      scene.classList.toggle('is-active', i === startScene);
+      applyBeat(i, 0);
+    });
+
+    currentScene = startScene;
+    root.dataset.camera = CAMERA_BY_SCENE[startScene];
+    updateProgress();
+    bind();
+    enterScene(startScene);
+  }
+
+  return { init, goTo, next, prev, restart, destroy };
 }

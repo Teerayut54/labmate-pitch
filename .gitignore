@@ -1,4 +1,4 @@
-node_modules/
+﻿node_modules/
 dist/
 .DS_Store
 *.log
@@ -6,3 +6,14 @@ dist/
 .env
 .env.*
 !.env.example
+.vercel-deploy*.json
+.vercel-static-deploy.json
+.vercel-mcp*.json
+.vercel-mcp*.txt
+.deploy-parts/
+.deploy-parts2/
+.png-b64.txt
+.png-only.json
+.css-only.json
+.__deploy_stage/
+scripts/prep-mcp-payload.mjs

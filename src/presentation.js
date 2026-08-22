@@ -1,10 +1,8 @@
 /**
  * Presentation controller.
  *
- * Scenes are choreographed as "beats": each scene declares beat timings, and the
- * controller reveals elements tagged with data-at / data-until as beats advance.
- * All beat timers belong to the active scene only and are cleared on every scene
- * change, so backward navigation, number jumps and restart always replay cleanly.
+ * Scenes are choreographed as "beats": the presenter advances elements tagged
+ * with data-at / data-until one beat at a time. There is no auto-play.
  *
  * There is no visibilitychange handling on purpose: Scene 3 must survive the
  * presenter switching to the live Dashboard tab and back.
@@ -14,14 +12,8 @@ const TOTAL_SCENES = 5;
 const TRANSITION_MS = 780;
 const TRANSITION_MS_REDUCED = 200;
 
-/** Beat start times (ms) per scene, relative to scene enter. Beat 0 is immediate. */
-const SCENE_BEATS = [
-  [0, 600, 1300, 2100, 2900, 3600, 5400, 6400, 7300, 8400, 9800],
-  [0, 700, 2000, 3200, 4300, 5700, 6400, 7100, 7800, 8600, 9900, 11200],
-  [0, 500, 950, 1400, 1850, 2500],
-  [0, 700, 1600, 2400, 3200, 4000, 5300, 6200, 7100, 8200, 9400],
-  [0, 1300, 2700, 4100, 6300, 8700, 10800, 12800, 14300, 15800, 17300, 18800],
-];
+/** Number of beats per scene (including beat 0). */
+const SCENE_BEAT_COUNT = [11, 12, 6, 11, 12];
 
 const CAMERA_BY_SCENE = ['lab', 'reveal', 'proof', 'edge', 'macro'];
 
@@ -59,14 +51,13 @@ export function createPresentation(root) {
 
   const params = new URLSearchParams(window.location.search);
   const timerEnabled = params.get('timer') === '1';
-  const frozenBeat = params.has('beat') ? Math.max(0, Number(params.get('beat')) || 0) : null;
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   let prefersReducedMotion = motionQuery.matches;
 
   let currentScene = 0;
+  let currentBeat = 0;
   let isTransitioning = false;
   let transitionTimer = null;
-  let beatTimers = [];
 
   let timerStarted = false;
   let timerOrigin = 0;
@@ -103,18 +94,22 @@ export function createPresentation(root) {
     tickTimer();
   }
 
+  function lastBeat(sceneIndex) {
+    return (SCENE_BEAT_COUNT[sceneIndex] || 1) - 1;
+  }
+
+  function resolveBeat(sceneIndex, beat) {
+    const last = lastBeat(sceneIndex);
+    if (beat === 'last') return last;
+    const n = Number(beat);
+    if (!Number.isFinite(n)) return 0;
+    return Math.max(0, Math.min(last, n));
+  }
+
   function updateProgress() {
     if (!progressEl) return;
-    progressEl.textContent = `${pad2(currentScene + 1)} / ${pad2(TOTAL_SCENES)}`;
-  }
-
-  function clearBeatTimers() {
-    beatTimers.forEach((id) => clearTimeout(id));
-    beatTimers = [];
-  }
-
-  function lastBeat(sceneIndex) {
-    return (SCENE_BEATS[sceneIndex] || [0]).length - 1;
+    const beatTotal = lastBeat(currentScene) + 1;
+    progressEl.textContent = `${pad2(currentScene + 1)} / ${pad2(TOTAL_SCENES)} · ${pad2(currentBeat + 1)}/${pad2(beatTotal)}`;
   }
 
   /* ---------- beat engine ---------- */
@@ -133,42 +128,16 @@ export function createPresentation(root) {
     });
   }
 
-  function playBeats(sceneIndex) {
-    clearBeatTimers();
-
-    const beats = SCENE_BEATS[sceneIndex] || [0];
-
-    // ?beat=N freezes a scene on one beat (rehearsal / layout checking).
-    if (frozenBeat !== null) {
-      applyBeat(sceneIndex, Math.min(frozenBeat, beats.length - 1));
-      return;
-    }
-
-    if (prefersReducedMotion) {
-      applyBeat(sceneIndex, beats.length - 1);
-      return;
-    }
-
-    applyBeat(sceneIndex, 0);
-
-    beats.forEach((delay, beat) => {
-      if (beat === 0) return;
-      const id = window.setTimeout(() => {
-        if (currentScene !== sceneIndex) return;
-        applyBeat(sceneIndex, beat);
-      }, delay);
-      beatTimers.push(id);
-    });
-  }
-
-  /** Presenter shortcut: land on the final beat of the current scene. */
   function skipToEnd() {
-    clearBeatTimers();
-    applyBeat(currentScene, lastBeat(currentScene));
+    currentBeat = lastBeat(currentScene);
+    applyBeat(currentScene, currentBeat);
+    updateProgress();
   }
 
   function replayBeats() {
-    playBeats(currentScene);
+    currentBeat = 0;
+    applyBeat(currentScene, 0);
+    updateProgress();
   }
 
   function resetScene(sceneIndex) {
@@ -176,6 +145,26 @@ export function createPresentation(root) {
     if (!scene) return;
     scene.classList.remove('is-entered', 'is-settled');
     applyBeat(sceneIndex, 0);
+  }
+
+  function advance() {
+    if (currentBeat < lastBeat(currentScene)) {
+      currentBeat += 1;
+      applyBeat(currentScene, currentBeat);
+      updateProgress();
+      return;
+    }
+    goTo(currentScene + 1);
+  }
+
+  function retreat() {
+    if (currentBeat > 0) {
+      currentBeat -= 1;
+      applyBeat(currentScene, currentBeat);
+      updateProgress();
+      return;
+    }
+    goTo(currentScene - 1, { beat: 'last' });
   }
 
   /* ---------- scene transitions ---------- */
@@ -211,21 +200,30 @@ export function createPresentation(root) {
     void scene.offsetWidth;
     scene.classList.add('is-entered');
 
-    playBeats(index);
+    applyBeat(index, currentBeat);
   }
 
   function goTo(index, options = {}) {
-    const { force = false } = options;
+    const { force = false, beat = 0 } = options;
     const nextIndex = Math.max(0, Math.min(TOTAL_SCENES - 1, index));
+    const nextBeat = resolveBeat(nextIndex, beat);
 
-    if (!force && (isTransitioning || nextIndex === currentScene)) return;
+    if (!force && isTransitioning) return;
+
+    if (!force && nextIndex === currentScene) {
+      if (nextBeat === currentBeat) return;
+      currentBeat = nextBeat;
+      applyBeat(currentScene, currentBeat);
+      updateProgress();
+      return;
+    }
 
     if (timerEnabled && currentScene === 0 && nextIndex === 1) startTimer();
 
     const from = currentScene;
     currentScene = nextIndex;
+    currentBeat = nextBeat;
 
-    clearBeatTimers();
     scenes.forEach((_, i) => {
       if (i !== nextIndex) resetScene(i);
     });
@@ -245,15 +243,15 @@ export function createPresentation(root) {
   }
 
   function next() {
-    goTo(currentScene + 1);
+    advance();
   }
 
   function prev() {
-    goTo(currentScene - 1);
+    retreat();
   }
 
   function restart() {
-    goTo(0, { force: true });
+    goTo(0, { force: true, beat: 0 });
   }
 
   async function requestFullscreen() {
@@ -278,12 +276,12 @@ export function createPresentation(root) {
       case ' ':
       case 'PageDown':
         e.preventDefault();
-        next();
+        advance();
         break;
       case 'ArrowLeft':
       case 'PageUp':
         e.preventDefault();
-        prev();
+        retreat();
         break;
       case 'ArrowDown':
         e.preventDefault();
@@ -295,11 +293,11 @@ export function createPresentation(root) {
         break;
       case 'Home':
         e.preventDefault();
-        goTo(0);
+        goTo(0, { beat: 0 });
         break;
       case 'End':
         e.preventDefault();
-        goTo(TOTAL_SCENES - 1);
+        goTo(TOTAL_SCENES - 1, { beat: 'last' });
         break;
       case 'r':
       case 'R':
@@ -317,7 +315,7 @@ export function createPresentation(root) {
       case '4':
       case '5':
         e.preventDefault();
-        goTo(Number(e.key) - 1);
+        goTo(Number(e.key) - 1, { beat: 0 });
         break;
       default:
         break;
@@ -327,7 +325,6 @@ export function createPresentation(root) {
   function onMotionPreferenceChange(e) {
     prefersReducedMotion = e.matches;
     root.classList.toggle('reduced-motion', prefersReducedMotion);
-    playBeats(currentScene);
   }
 
   function bind() {
@@ -356,7 +353,6 @@ export function createPresentation(root) {
   }
 
   function destroy() {
-    clearBeatTimers();
     if (transitionTimer) clearTimeout(transitionTimer);
     if (timerRaf) cancelAnimationFrame(timerRaf);
     document.removeEventListener('keydown', onKeyDown);
@@ -373,14 +369,18 @@ export function createPresentation(root) {
       0,
       Math.min(TOTAL_SCENES - 1, (Number(params.get('scene')) || 1) - 1)
     );
+    const startBeat = params.has('beat')
+      ? resolveBeat(startScene, params.get('beat'))
+      : 0;
 
     scenes.forEach((scene, i) => {
       scene.hidden = i !== startScene;
       scene.classList.toggle('is-active', i === startScene);
-      applyBeat(i, 0);
+      applyBeat(i, i === startScene ? startBeat : 0);
     });
 
     currentScene = startScene;
+    currentBeat = startBeat;
     root.dataset.camera = CAMERA_BY_SCENE[startScene];
     updateProgress();
     bind();

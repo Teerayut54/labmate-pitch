@@ -57,10 +57,13 @@ Timer starts when you leave Scene 1 → Scene 2, or when you press the small ▶
 
 | Key | Action |
 |-----|--------|
-| → / Space / PageDown | Next scene |
-| ← / PageUp | Previous scene |
-| 1–5 | Jump to scene |
-| Home / End | First / last scene |
+| → / Space / PageDown | Next beat (then next scene) |
+| ← / PageUp | Previous beat (then previous scene, last beat) |
+| ↓ | Jump to last beat of this scene |
+| ↑ | Replay this scene from beat 0 |
+| 1–5 | Jump to that scene at beat 0 |
+| Home | First scene, beat 0 |
+| End | Last scene, last beat |
 | R | Restart |
 | F | Request fullscreen |
 

@@ -5,231 +5,365 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="description" content="LabMate — Every Handoff Becomes Traceable" />
     <meta name="robots" content="noindex" />
-    <title>LabMate — TESAIoT Secure Edge AI</title>
+    <title>LabMate — Secure Delivery</title>
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
-    <noscript><div class="noscript"><h1>LabMate</h1><p>เปิด JavaScript เพื่อรันการนำเสนอ</p></div></noscript>
-    <div id="app" class="app" data-camera="human" aria-live="polite">
-      <div class="ambient" aria-hidden="true"></div>
-      <div class="circuit-lines" aria-hidden="true"></div>
-      <main class="stage" id="stage">
-        <!-- SCENE 1 — HUMAN PROBLEM -->
-        <section class="scene scene-1 is-active" data-scene="0" data-beat="0" data-stage="establish" aria-label="ปัญหาของคน">
-          <div class="scene-shell">
-            <p class="eyebrow">LABMATE · THE HUMAN PROBLEM</p>
-            <div class="world world-lab">
-              <div class="env-floor"><i class="route-light"></i></div>
-              <div class="horizon"></div>
-              <div class="lab-space lab-a" data-at="1">
-                <span class="space-code">LAB A</span><span class="room-light"></span>
-                <div class="workbench"><i></i><i></i></div>
-              </div>
-              <div class="lab-space lab-b">
-                <span class="space-code">LAB B</span><span class="room-light"></span>
-                <div class="doorway"></div>
-              </div>
-              <div class="request-beacon" data-at="2" data-until="5">ส่งอุปกรณ์ไป Lab B</div>
-              <div class="human human-sender"><i class="head"></i><i class="body"></i><i class="arm"></i></div>
-              <div class="hero-item hero-item--carried" data-at="4">
-                <i class="hero-top"></i><i class="hero-front"></i><i class="hero-side"></i><b>LAB · 018</b>
-              </div>
-              <div class="exception-panel" data-at="8"><strong>ผู้รับไม่อยู่</strong><small>WAIT / RETRY</small></div>
-              <div class="retry-path" data-at="9"></div>
-              <div class="human-steps" data-at="10">
-                <span>WORK</span><i></i><span>STOP</span><i></i><span>WALK</span><i></i><span class="is-red">WAIT</span><i></i><span>RETRY</span>
-              </div>
+    <noscript>
+      <div class="noscript"><h1>LabMate</h1><p>เปิด JavaScript เพื่อรันการนำเสนอ</p></div>
+    </noscript>
+
+    <svg class="sprite" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="6" r="3.6" /><path d="M4.3 21.2v-2.4c0-3.4 3.5-5.4 7.7-5.4s7.7 2 7.7 5.4v2.4" /></symbol>
+        <symbol id="i-qr" viewBox="0 0 24 24"><path d="M3 3h6.5v6.5H3zM14.5 3H21v6.5h-6.5zM3 14.5h6.5V21H3z" /><path d="M14.5 14.5h3v3h-3zM21 14.5V21h-6.5" /></symbol>
+        <symbol id="i-lock-open" viewBox="0 0 24 24"><rect x="4" y="10.5" width="16" height="10.8" rx="2" /><path d="M8.2 10.5V6.9a3.9 3.9 0 0 1 7.5-1.4" /></symbol>
+        <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.4 20 5.9v6.3c0 4.9-3.4 8-8 9.4-4.6-1.4-8-4.5-8-9.4V5.9z" /><path d="m8.4 12 2.6 2.6 4.6-4.9" /></symbol>
+        <symbol id="i-impact" viewBox="0 0 24 24"><path d="M12 2.2 14.1 9l6.7-1.6-4.5 5 4.5 5L14.1 15 12 21.8 9.9 15l-6.7 1.4 4.5-5-4.5-5L9.9 9z" /></symbol>
+        <symbol id="i-thermo" viewBox="0 0 24 24"><path d="M9.6 14.4V5a2.6 2.6 0 0 1 5.2 0v9.4a4.7 4.7 0 1 1-5.2 0z" /><path d="M12.2 8.4v7.2" /></symbol>
+        <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2.8s5.7 6.3 5.7 10a5.7 5.7 0 0 1-11.4 0c0-3.7 5.7-10 5.7-10z" /></symbol>
+        <symbol id="i-radar" viewBox="0 0 24 24"><circle cx="4" cy="12" r="2" /><path d="M9 7.4a7.2 7.2 0 0 1 0 9.2M13.4 4.2a11.5 11.5 0 0 1 0 15.6M17.8 1.6a15.8 15.8 0 0 1 0 20.8" /></symbol>
+        <symbol id="i-mic" viewBox="0 0 24 24"><rect x="8.8" y="2.4" width="6.4" height="11.4" rx="3.2" /><path d="M4.8 11.6a7.2 7.2 0 0 0 14.4 0M12 18.8V22" /></symbol>
+        <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h11.4v10.4H2zM13.4 9.6h4.4l3.9 3.6v3.2h-8.3" /><circle cx="6.8" cy="18.8" r="2.2" /><circle cx="17.4" cy="18.8" r="2.2" /></symbol>
+        <symbol id="i-building" viewBox="0 0 24 24"><path d="M3.6 21.4V3.4h9.2v18M12.8 21.4V9.2H20v12.2M6.6 7.6h3.2M6.6 11.8h3.2M6.6 16h3.2M15.6 13h1.8M15.6 17.2h1.8" /></symbol>
+        <symbol id="i-locker" viewBox="0 0 24 24"><rect x="4" y="2.4" width="16" height="19.2" rx="1.6" /><path d="M12 2.4v19.2" /><path d="M9 11.4h1M15 11.4h1" /></symbol>
+        <symbol id="i-screen" viewBox="0 0 24 24"><rect x="2.2" y="3.6" width="19.6" height="13" rx="1.8" /><path d="M8 21h8M12 16.6V21M6 11.6l3-3.2 2.6 2.6 3.6-3.6" /></symbol>
+        <symbol id="i-board" viewBox="0 0 24 24"><rect x="3.8" y="3.8" width="16.4" height="16.4" rx="1.6" /><rect x="8.8" y="8.8" width="6.4" height="6.4" /><path d="M9 3.8V1.4M15 3.8V1.4M9 22.6v-2.4M15 22.6v-2.4M3.8 9H1.4M3.8 15H1.4M22.6 9h-2.4M22.6 15h-2.4" /></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12.6 5.4 5.4L20 6.4" /></symbol>
+        <symbol id="i-hub" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" /><circle cx="12" cy="3.4" r="2.2" /><circle cx="12" cy="20.6" r="2.2" /><circle cx="3.4" cy="12" r="2.2" /><circle cx="20.6" cy="12" r="2.2" /><path d="M12 5.6v3.2M12 15.2v3.2M5.6 12h3.2M15.2 12h3.2" /></symbol>
+        <symbol id="i-cam" viewBox="0 0 24 24"><path d="M2.6 7.2h4.2l1.6-2.2h7.2l1.6 2.2h4.2v12.6H2.6z" /><circle cx="12" cy="13.4" r="3.6" /></symbol>
+        <symbol id="i-question" viewBox="0 0 24 24"><path d="M8.6 8.8a3.5 3.5 0 1 1 4.9 3.2c-.9.5-1.5 1.2-1.5 2.4v.6" /><circle cx="12" cy="19" r="1" /></symbol>
+      </defs>
+    </svg>
+
+    <div id="app" class="app" data-mood="problem" aria-live="polite">
+      <div class="grain" aria-hidden="true"></div>
+
+      <main class="deck">
+        <!-- ============ SCENE 1 — THE PROBLEM ============ -->
+        <section class="scene s1 active" data-scene="0" data-beat="0" data-stage="establish" aria-label="ปัญหา">
+          <div class="tag">LABMATE</div>
+
+          <div class="set" aria-hidden="true">
+            <div class="floor"></div>
+            <div class="glow"></div>
+
+            <div class="actor at-left">
+              <svg class="ico"><use href="#i-person" /></svg>
+              <span>ผู้ส่ง</span>
             </div>
-            <div class="narrative">
-              <h1 data-at="0" data-until="2">งานหนึ่งกำลังดำเนินอยู่</h1>
-              <h1 data-at="3" data-until="9">เมื่อของต้องไปถึงอีก Lab<br />คนหนึ่งต้องหยุดงานแล้วเดินไปส่ง</h1>
-              <div data-at="10">
-                <h1>การส่งของหนึ่งครั้ง<br />ทำไมต้องผูกเวลาของหลายคนเข้าด้วยกัน?</h1>
-                <p class="support">เดิน <b>•</b> รอ <b>•</b> ประสาน <b>•</b> ทำซ้ำ</p>
-              </div>
+
+            <div class="actor at-right">
+              <svg class="ico"><use href="#i-person" /></svg>
+              <span>ผู้รับ</span>
+            </div>
+
+            <div class="path">
+              <i class="path-line"></i>
+              <i class="path-dark" data-at="2"></i>
+            </div>
+
+            <div class="item item--run">
+              <i class="it-top"></i><i class="it-face"></i><i class="it-side"></i><i class="it-led"></i>
+            </div>
+
+            <div class="ask a1" data-at="3"><svg class="ico"><use href="#i-person" /></svg><b>ใครเข้าถึง?</b></div>
+            <div class="ask a2" data-at="4"><svg class="ico"><use href="#i-lock-open" /></svg><b>ถูกเปิดไหม?</b></div>
+            <div class="ask a3" data-at="5"><svg class="ico"><use href="#i-impact" /></svg><b>เกิดอะไรขึ้น?</b></div>
+            <div class="ask a4" data-at="6"><svg class="ico"><use href="#i-question" /></svg><b>ใครรับ ถูกคนไหม?</b></div>
+          </div>
+
+          <div class="say">
+            <h1 data-at="8">ของถึง…<br />แต่เรารู้ไหมว่า<br /><em>เกิดอะไรขึ้นระหว่างทาง?</em></h1>
+            <p class="sub" data-at="8">ใครเข้าถึง • เกิดอะไร • ใครรับ</p>
+          </div>
+        </section>
+
+        <!-- ============ SCENE 2 — LABMATE SECURE DELIVERY ============ -->
+        <section class="scene s2" data-scene="1" data-beat="0" data-stage="start" aria-label="LabMate Secure Delivery" hidden>
+          <div class="tag">LABMATE SECURE DELIVERY</div>
+
+          <div class="set" aria-hidden="true">
+            <div class="floor"></div>
+            <div class="glow"></div>
+
+            <div class="actor at-left">
+              <svg class="ico"><use href="#i-person" /></svg>
+              <span>ผู้ส่ง</span>
+              <em class="stamp" data-at="1">ยืนยันแล้ว</em>
+            </div>
+
+            <div class="actor at-right">
+              <svg class="ico"><use href="#i-person" /></svg>
+              <span>ผู้รับ</span>
+              <em class="stamp" data-at="5">รับแล้ว</em>
+            </div>
+
+            <div class="path"><i class="path-line safe"></i></div>
+
+            <div class="gate g-send" data-at="1"><svg class="ico"><use href="#i-qr" /></svg></div>
+            <div class="gate g-take" data-at="5"><svg class="ico"><use href="#i-qr" /></svg></div>
+
+            <div class="box" data-at="2">
+              <svg class="ico"><use href="#i-locker" /></svg>
+              <em class="stamp" data-at="2">ล็อกแล้ว</em>
+            </div>
+
+            <div class="watcher" data-at="3">
+              <svg class="ico"><use href="#i-board" /></svg>
+              <i class="ping"></i>
+              <i class="ping ping--2"></i>
+              <b>TESAIoT</b>
+            </div>
+
+            <div class="guard" data-at="4"><svg class="ico"><use href="#i-shield" /></svg><b>ข้อมูลถูกป้องกัน</b></div>
+
+            <div class="item item--flow">
+              <i class="it-top"></i><i class="it-face"></i><i class="it-side"></i><i class="it-led"></i>
+            </div>
+          </div>
+
+          <div class="say">
+            <h1 data-at="6">รู้ว่า<em>ใครส่ง</em><br />รู้ว่า<em>เกิดอะไร</em><br />และรู้ว่า<em>ใครรับ</em></h1>
+            <p class="sub" data-at="6">Secure Delivery with LabMate</p>
+          </div>
+        </section>
+
+        <!-- ============ SCENE 3 — CURRENT PROTOTYPE ============ -->
+        <section class="scene s3" data-scene="2" data-beat="0" data-stage="proof" aria-label="ต้นแบบปัจจุบัน" hidden>
+          <div class="tag"><span class="chip now">ต้นแบบปัจจุบัน</span></div>
+
+          <div class="set set--proof">
+            <div class="floor"></div>
+            <div class="glow"></div>
+
+            <div class="shot shot--rover">
+              <img src="/assets/labmate-prototype.png" alt="ต้นแบบ LabMate Secure Locker" width="1200" height="800" />
+              <svg class="draw" viewBox="0 0 200 140" aria-hidden="true">
+                <path d="M34 104V36h132v68" />
+                <path d="M100 36v68" />
+                <path d="M46 116v10M154 116v10" />
+                <rect x="34" y="104" width="132" height="12" />
+                <circle cx="62" cy="130" r="9" /><circle cx="138" cy="130" r="9" />
+                <path d="M72 26h56v10H72z" />
+                <path d="M60 58h24M116 58h24" />
+              </svg>
+              <span class="shot-name">LabMate Secure Locker</span>
+            </div>
+
+            <ol class="line" data-at="1">
+              <li><svg class="ico"><use href="#i-person" /></svg><span>ผู้ส่ง</span></li>
+              <li><svg class="ico"><use href="#i-qr" /></svg><span>ยืนยัน</span></li>
+              <li><svg class="ico"><use href="#i-locker" /></svg><span>Locker</span></li>
+              <li><svg class="ico"><use href="#i-screen" /></svg><span>สถานะ</span></li>
+              <li><svg class="ico"><use href="#i-qr" /></svg><span>ยืนยัน</span></li>
+              <li><svg class="ico"><use href="#i-person" /></svg><span>ผู้รับ</span></li>
+            </ol>
+
+            <div class="owns" data-at="2">
+              <p><b>LabMate App</b><i></i><span>Mission</span></p>
+              <p><b>D1 R32</b><i></i><span>Locker Control</span></p>
+              <p class="rev"><b>TESAIoT</b><i></i><span>Sensor / Event</span></p>
+            </div>
+
+            <div class="done" data-at="3"><svg class="ico"><use href="#i-check" /></svg><b>ครบหนึ่งรอบ</b></div>
+          </div>
+
+          <div class="say">
+            <h1 data-at="0" data-until="3">ต้นแบบที่เรา<em>ทำได้จริงวันนี้</em></h1>
+            <div class="live" data-at="4">
+              <span>LIVE SYSTEM DEMO</span>
+              <h1>หนึ่ง Mission<br />ตั้งแต่ผู้ส่งถึงผู้รับ</h1>
             </div>
           </div>
         </section>
 
-        <!-- SCENE 2 — ASYNCHRONOUS SECURE HANDOFF + PROTOTYPE -->
-        <section class="scene scene-2" data-scene="1" data-beat="0" data-stage="timeline" aria-label="เปลี่ยน Workflow" hidden>
-          <div class="scene-shell">
-            <p class="eyebrow">LABMATE · CHANGE THE FLOW</p>
-            <div class="world world-handoff">
-              <div class="env-floor"><i class="route-light"></i></div><div class="horizon"></div>
-              <div class="time-system" data-at="0" data-until="5">
-                <div class="time-row sender-time"><strong>ผู้ส่ง</strong><i></i><span>พร้อมส่ง</span></div>
-                <div class="sync-lock" data-at="1" data-until="2">ต้องพร้อมกัน</div>
-                <div class="time-row receiver-time"><strong>ผู้รับ</strong><i></i><span>พร้อมรับ</span></div>
-                <div class="locker-3d" data-at="2"><i class="locker-top"></i><i class="locker-face"></i><i class="locker-door"></i><b>LABMATE</b></div>
-                <div class="persistent-state" data-at="3"><span>SECURE HANDOFF</span><i></i><small>สถานะยังต่อเนื่อง แม้เวลาจะแยกจากกัน</small></div>
-              </div>
-              <div class="handoff-flow" data-at="5" data-until="9">
-                <div class="hero-item hero-item--dock"><i class="hero-top"></i><i class="hero-front"></i><i class="hero-side"></i><b>LAB · 018</b></div>
-                <div class="flow-node"><i></i><strong>ยืนยันผู้ส่ง</strong><small>VERIFIED</small></div>
-                <div class="flow-node"><i></i><strong>Mission Created</strong><small>LOCAL APP</small></div>
-                <div class="flow-node"><i></i><strong>Secure Locker</strong><small>COMMAND SENT</small></div>
-                <div class="flow-node"><i></i><strong>สถานะ</strong><small>DASHBOARD</small></div>
-                <div class="flow-node"><i></i><strong>ยืนยันผู้รับ</strong><small>VERIFIED</small></div>
-              </div>
-              <div class="prototype-zone" data-at="10">
-                <div class="prototype-visual">
-                  <div class="product-frame">
-                    <img class="product-image" src="/assets/labmate-placeholder.png" alt="ต้นแบบ LabMate Secure Locker" width="960" height="600" />
-                    <div class="product-fallback"><svg viewBox="0 0 160 100" aria-hidden="true"><path d="M25 74V28h110v46M38 74v14m84-14v14M49 74a11 11 0 1 0 0 22 11 11 0 0 0 0-22Zm62 0a11 11 0 1 0 0 22 11 11 0 0 0 0-22ZM58 28V14h44v14M72 43h38v25H72z"/></svg><strong>LabMate Secure Locker</strong></div>
-                  </div>
-                  <span class="badge badge-current">ต้นแบบปัจจุบัน</span>
-                  <div class="verified-ring"><span>ยืนยันผู้ส่ง ✓</span><span>Secure Locker ✓</span><span>สถานะ / Dashboard ✓</span><span>ยืนยันผู้รับ ✓</span></div>
-                </div>
-                <div class="authority-map" data-at="11">
-                  <strong>LabMate Local App <small>MISSION AUTHORITY</small></strong>
-                  <div class="authority-branch"><span>COMMAND SENT</span><i></i><b>D1 R32</b><i></i><em>Locker<br /><small>Servo + Limit Switch</small></em></div>
-                  <div class="authority-branch authority-event"><em>Sensor / Event</em><i></i><b>TESAIoT</b><i></i><span>EVENT TO APP</span></div>
-                </div>
-              </div>
+        <!-- ============ SCENE 4 — WHY TESAIOT ============ -->
+        <section class="scene s4" data-scene="3" data-beat="0" data-stage="board" aria-label="TESAIoT ช่วยอะไร" hidden>
+          <div class="tag">TESAIoT · QWA309</div>
+
+          <div class="set set--edge">
+            <div class="floor"></div>
+            <div class="glow"></div>
+
+            <div class="shot shot--board">
+              <img src="/assets/tesaiot-board.png" alt="ชุดฮาร์ดแวร์ TESAIoT QWA309" width="1200" height="800" />
+              <svg class="draw" viewBox="0 0 200 140" aria-hidden="true">
+                <rect x="26" y="24" width="148" height="92" rx="4" />
+                <rect x="74" y="56" width="52" height="34" rx="2" />
+                <path d="M40 40h22M40 50h22M138 40h22M138 50h22M40 100h30M130 100h30" />
+                <rect x="150" y="88" width="18" height="18" rx="2" class="hot" />
+                <path d="M26 60H16M26 76H16M174 60h10M174 76h10" />
+              </svg>
+              <span class="shot-name">TESAIoT Hardware Set</span>
+              <i class="halo"></i>
             </div>
-            <div class="narrative">
-              <h1 data-at="0" data-until="3">ผู้ส่งและผู้รับ<br />ไม่จำเป็นต้องพร้อมกันทุกขั้น</h1>
-              <h1 data-at="4" data-until="9">แต่สถานะของงานส่ง<br /><em>ยังต่อเนื่องอยู่ในระบบ</em></h1>
-              <div class="demo-cue" data-at="12">
-                <span>LIVE SYSTEM DEMO</span><h1>หนึ่ง Mission<br />ตั้งแต่ผู้ส่งถึงผู้รับ</h1><small>ระบบจะค้างที่จุดนี้จนกว่าจะเปลี่ยนฉาก</small>
-              </div>
+
+            <div class="item item--sense">
+              <i class="it-top"></i><i class="it-face"></i><i class="it-side"></i><i class="it-led"></i>
             </div>
+
+            <!-- FLOW A — impact -->
+            <div class="fx fx-hit" data-at="1" data-until="1">
+              <svg class="ico big alert"><use href="#i-impact" /></svg>
+              <i class="wave hit"></i>
+              <small>BMI270 · 6-axis IMU</small>
+            </div>
+
+            <!-- FLOW B — environment -->
+            <div class="fx fx-env" data-at="2" data-until="2">
+              <svg class="ico big"><use href="#i-thermo" /></svg>
+              <svg class="ico big"><use href="#i-drop" /></svg>
+              <small>SHT40 · DPS368</small>
+            </div>
+
+            <!-- FLOW C — nearby movement -->
+            <div class="fx fx-near" data-at="3" data-until="3">
+              <svg class="ico big"><use href="#i-person" /></svg>
+              <svg class="ico big cyan"><use href="#i-radar" /></svg>
+              <small>BGT60TR13C · 60 GHz Radar</small>
+              <u>ตรวจจับการเคลื่อนไหว ไม่ระบุตัวบุคคล</u>
+            </div>
+
+            <!-- FLOW D — OPTIGA Trust M -->
+            <div class="fx fx-safe" data-at="4" data-until="4">
+              <svg class="ico big alert"><use href="#i-shield" /></svg>
+              <i class="link"></i>
+              <small>OPTIGA Trust M · Device Identity</small>
+              <u>Security Integration</u>
+            </div>
+
+            <!-- FLOW E — voice -->
+            <div class="fx fx-voice" data-at="5" data-until="5">
+              <svg class="ico big"><use href="#i-person" /></svg>
+              <svg class="ico big cyan"><use href="#i-mic" /></svg>
+              <b class="bubble">“สถานะงาน?”</b>
+              <b class="bubble reply">“พร้อมรับแล้ว”</b>
+              <small>IM73D122 / IM73A135</small>
+            </div>
+
+            <!-- FUTURE strip -->
+            <div class="future" data-at="6" data-until="6">
+              <span class="chip soon">FUTURE</span>
+              <p><svg class="ico"><use href="#i-truck" /></svg><span>CAN</span></p>
+              <p><svg class="ico"><use href="#i-hub" /></svg><span>RS-485</span></p>
+              <p><svg class="ico"><use href="#i-cam" /></svg><span>DVP Camera</span></p>
+            </div>
+
+            <!-- FINAL outcome row -->
+            <div class="gains" data-at="7">
+              <p><svg class="ico"><use href="#i-impact" /></svg><span>กระแทก</span></p>
+              <p><svg class="ico"><use href="#i-thermo" /></svg><span>สภาพแวดล้อม</span></p>
+              <p><svg class="ico"><use href="#i-radar" /></svg><span>ความเคลื่อนไหว</span></p>
+              <p><svg class="ico"><use href="#i-shield" /></svg><span>ความปลอดภัย</span></p>
+              <p><svg class="ico"><use href="#i-mic" /></svg><span>สั่งด้วยเสียง</span></p>
+            </div>
+          </div>
+
+          <div class="say">
+            <h1 data-at="1" data-until="1">รู้เมื่อของ<em>กระแทกหรือเอียง</em> <span class="chip soon">NEXT</span></h1>
+            <h1 data-at="2" data-until="2">รู้<em>อุณหภูมิ</em><br />และสภาพแวดล้อม</h1>
+            <h1 data-at="3" data-until="3">รู้ว่ามี<em>การเคลื่อนไหว</em><br />ใกล้จุดส่งมอบ</h1>
+            <h1 data-at="4" data-until="4">เชื่อถืออุปกรณ์<br /><em>ปกป้องข้อมูล</em></h1>
+            <h1 data-at="5" data-until="5">ถามสถานะได้<br /><em>โดยไม่ต้องหยิบมือถือ</em> <span class="chip soon">NEEDS VERIFICATION</span></h1>
+            <h1 data-at="6" data-until="6">ต่อไปยัง<em>รถ • ฮับ • กล้อง</em>ได้</h1>
+            <h1 data-at="7">TESAIoT ทำให้ LabMate<br /><em>รู้ว่าเกิดอะไรขึ้นกับของจริง</em></h1>
           </div>
         </section>
 
-        <!-- SCENE 3 — TESAIOT TECHNOLOGY HERO -->
-        <section class="scene scene-3" data-scene="2" data-beat="0" data-stage="sense" aria-label="คุณค่าของ TESAIoT" hidden>
-          <div class="scene-shell">
-            <p class="eyebrow">TESAIOT / QWA309 · PHYSICAL EDGE</p>
-            <div class="world world-edge">
-              <div class="env-floor"><i class="route-light"></i></div><div class="horizon"></div>
-              <div class="edge-core">
-                <div class="hero-item hero-item--focus"><i class="hero-top"></i><i class="hero-front"></i><i class="hero-side"></i><b>LAB · 018</b></div>
-                <div class="qwa-node"><i></i><strong>TESAIoT</strong><small>QWA309 EDGE NODE</small></div>
+        <!-- ============ SCENE 5 — SELL THE FUTURE ============ -->
+        <section class="scene s5" data-scene="4" data-beat="0" data-stage="lab" aria-label="ขยายสู่ Logistics" hidden>
+          <div class="tag">LABMATE</div>
+
+          <div class="set set--scale" aria-hidden="true">
+            <div class="floor"></div>
+            <div class="glow"></div>
+
+            <div class="zoom">
+              <!-- level 1: lab -->
+              <div class="lvl lvl-lab">
+                <p><svg class="ico"><use href="#i-person" /></svg><span>ผู้ส่ง</span></p>
+                <i class="dot"></i>
+                <p><svg class="ico"><use href="#i-locker" /></svg><span>Secure Handoff</span></p>
+                <i class="dot"></i>
+                <p><svg class="ico"><use href="#i-person" /></svg><span>ผู้รับ</span></p>
               </div>
-              <div class="sense-act edge-act" data-at="1" data-until="5">
-                <span class="concept-word">SENSE</span><div class="impact-wave"></div>
-                <span class="raw-signal" data-at="2" data-until="2">ax 1.82 · ay 0.44 · az 2.17</span>
-                <div class="event-chain" data-at="3"><span>PHYSICAL EVENT</span><i></i><strong>IMPACT EVENT</strong><i></i><span>MISSION #018</span></div>
-                <p>เข้าใจสิ่งที่เกิดขึ้นกับของจริง</p><b class="badge badge-next">NEXT CAPABILITY</b>
+
+              <!-- level 2: facility -->
+              <div class="lvl lvl-fac" data-at="1">
+                <p><svg class="ico"><use href="#i-building" /></svg><span>Storage</span></p>
+                <i class="dot"></i>
+                <p><svg class="ico"><use href="#i-locker" /></svg><span>Secure Handoff</span></p>
+                <i class="dot"></i>
+                <p><svg class="ico"><use href="#i-building" /></svg><span>Department</span></p>
               </div>
-              <div class="secure-act edge-act" data-at="6" data-until="9">
-                <span class="concept-word">SECURE</span>
-                <div class="identity-node">DEVICE IDENTITY</div>
-                <div class="secure-tunnel"><b>EDGE</b><i></i><span>⌕</span><i></i><b>PLATFORM</b></div>
-                <div class="unauthorized" data-at="7" data-until="8">UNAUTHORIZED · BLOCKED</div>
-                <p>เชื่อถือ Device และการสื่อสาร</p><b class="badge badge-direction">PRODUCT SECURITY DIRECTION</b>
+
+              <!-- level 3: logistics -->
+              <div class="lvl lvl-log" data-at="2">
+                <p><svg class="ico"><use href="#i-hub" /></svg><span>Hub</span></p>
+                <i class="dot" data-at="3"></i>
+                <p><svg class="ico"><use href="#i-locker" /></svg><span>Loading</span></p>
+                <i class="dot" data-at="3"></i>
+                <p><svg class="ico"><use href="#i-truck" /></svg><span>Vehicle</span></p>
+                <i class="dot" data-at="3"></i>
+                <p><svg class="ico"><use href="#i-hub" /></svg><span>Hub</span></p>
+                <i class="dot" data-at="3"></i>
+                <p><svg class="ico"><use href="#i-person" /></svg><span>ผู้รับ</span></p>
               </div>
-              <div class="assist-act edge-act" data-at="10" data-until="13">
-                <span class="concept-word">ASSIST</span>
-                <div class="worker-voice"><div class="human"><i class="head"></i><i class="body"></i></div><strong>“สถานะงาน?”</strong><i class="voice-wave"></i></div>
-                <div class="voice-response">Mission 018 พร้อมรับ</div>
-                <div class="voice-auth" data-at="12"><span>VOICE REQUEST</span><i></i><b>AUTH REQUIRED</b><i></i><span>AUTHORIZED COMMAND</span></div>
-                <p>Hands-free Workflow Assistance</p><b class="badge badge-next">NEXT CAPABILITY · NEEDS VERIFICATION</b>
-              </div>
-              <div class="connect-act edge-act" data-at="14" data-until="18">
-                <span class="concept-word">CONNECT</span>
-                <div class="interface-orbit">
-                  <div class="interface current"><b>GPIO / mikroBUS</b><span>Secure Handoff / Sensor</span></div>
-                  <div class="interface future"><b>CAN</b><span>Vehicle Node · FUTURE</span></div>
-                  <div class="interface future"><b>RS-485</b><span>Hub / Industrial · FUTURE</span></div>
-                  <div class="interface future"><b>DVP Camera</b><span>Visual Workflow · FUTURE</span></div>
-                </div>
-                <p>จาก Locker ไปยัง Physical System อื่น</p>
-              </div>
-              <div class="edge-finale" data-at="19">
-                <div class="qwa-node qwa-node--final"><i></i><strong>TESAIoT EDGE</strong></div>
+
+              <div class="handoff-note" data-at="3" data-until="5">
+                <b>HANDOFF</b><span>จุดที่ของเปลี่ยนผู้รับผิดชอบ</span>
               </div>
             </div>
-            <div class="narrative">
-              <h1 data-at="0" data-until="18">TESAIoT ทำให้ Physical Workflow<br /><em>รับรู้ · ปลอดภัย · ช่วยงาน · เชื่อมต่อ</em></h1>
-              <h1 data-at="19" data-until="19">TESAIoT ไม่ได้มีไว้<br />แค่ส่ง Sensor Data</h1>
-              <h1 data-at="20">มันทำให้ Physical Workflow<br /><em>รับรู้ ปลอดภัย และเชื่อมต่อได้</em></h1>
+
+            <!-- layer stack -->
+            <div class="stack" data-at="6" data-until="9">
+              <div class="tier top">
+                <span>ERP</span><span>WMS</span><span>TMS</span>
+                <em>ระบบเดิมของลูกค้า</em>
+              </div>
+              <i class="tie" data-at="7"></i>
+              <div class="tier mid" data-at="7"><b>LABMATE</b></div>
+              <i class="tie" data-at="7"></i>
+              <div class="tier low">
+                <p><svg class="ico"><use href="#i-hub" /></svg></p>
+                <p><svg class="ico"><use href="#i-truck" /></svg></p>
+                <p><svg class="ico"><use href="#i-locker" /></svg></p>
+                <em>หน้างานจริง</em>
+              </div>
+            </div>
+
+            <!-- closing -->
+            <div class="ending" data-at="10">
+              <div class="trail"><span>Lab</span><i></i><span>Facility</span><i></i><span>Hub</span><i></i><span>Vehicle</span><i></i><span>ผู้รับ</span></div>
+              <div class="item item--home">
+                <i class="it-top"></i><i class="it-face"></i><i class="it-side"></i><i class="it-led"></i>
+              </div>
             </div>
           </div>
-        </section>
 
-        <!-- SCENE 4 — REUSABLE PATTERN -->
-        <section class="scene scene-4" data-scene="3" data-beat="0" data-stage="university" aria-label="Pattern ที่นำไปใช้ซ้ำได้" hidden>
-          <div class="scene-shell">
-            <p class="eyebrow"><span class="badge badge-expansion">EXPANSION SCENARIO</span></p>
-            <div class="world world-pattern">
-              <div class="env-floor"><i class="route-light"></i></div><div class="horizon"></div>
-              <div class="pattern-environment university-view" data-at="0" data-until="3">
-                <span class="facility-block">LAB A</span><i class="pattern-link"></i><strong class="handoff-point">SECURE<br />HANDOFF</strong><i class="pattern-link"></i><span class="facility-block">LAB B</span>
-              </div>
-              <div class="pattern-environment facility-view" data-at="4">
-                <span class="facility-block">STORAGE</span><i class="pattern-link"></i><strong class="handoff-point">SECURE<br />HANDOFF</strong><i class="pattern-link"></i><span class="facility-block">DEPARTMENT</span>
-              </div>
-              <div class="hero-item hero-item--facility" data-at="2"><i class="hero-top"></i><i class="hero-front"></i><i class="hero-side"></i><b>LAB · 018</b></div>
-              <div class="pattern-steps" data-at="6">
-                <span>IDENTIFY</span><i></i><span>SECURE</span><i></i><span>OBSERVE</span><i></i><span>RECEIVE</span>
-              </div>
-            </div>
-            <div class="narrative">
-              <h1 data-at="0" data-until="3">Pattern เริ่มจาก<br />การส่งของระหว่างสอง Lab</h1>
-              <h1 data-at="4">เปลี่ยนสถานที่<br />แต่ <em>Pattern การส่งมอบ</em><br />ยังเหมือนเดิม</h1>
-            </div>
-          </div>
-        </section>
-
-        <!-- SCENE 5 — LOGISTICS BUSINESS SCALE -->
-        <section class="scene scene-5" data-scene="4" data-beat="0" data-stage="network" aria-label="LabMate ในระบบ Logistics" hidden>
-          <div class="scene-shell">
-            <p class="eyebrow">LABMATE · SECURE PHYSICAL LOGISTICS</p>
-            <div class="world world-network">
-              <div class="env-floor"><i class="route-light"></i></div><div class="horizon"></div>
-              <div class="logistics-chain" data-at="0" data-until="6">
-                <div class="log-node"><b>FACILITY</b><i></i></div><span class="handoff-dot active"></span>
-                <div class="log-node"><b>HUB</b><i></i></div><span class="handoff-dot active"></span>
-                <div class="log-node"><b>LOADING</b><i></i></div><span class="handoff-dot exception"></span>
-                <div class="log-node vehicle"><b>VEHICLE</b><i></i></div><span class="handoff-dot"></span>
-                <div class="log-node"><b>HUB</b><i></i></div><span class="handoff-dot"></span>
-                <div class="log-node"><b>RECEIVER</b><i></i></div>
-                <div class="handoff-meaning" data-at="3"><strong>● HANDOFF</strong><span>จุดที่สินค้าเปลี่ยนผู้รับผิดชอบ</span></div>
-              </div>
-              <div class="system-stack" data-at="7" data-until="10">
-                <div class="existing-systems"><span>ERP</span><span>WMS</span><span>TMS</span></div>
-                <i class="vertical-link"></i><strong class="labmate-layer">LABMATE</strong><i class="vertical-link"></i>
-                <div class="physical-nodes">PHYSICAL EDGE NODES</div>
-              </div>
-              <div class="industrial-nodes" data-at="10" data-until="12">
-                <div><b>SECURE HANDOFF NODE</b><span>GPIO / mikroBUS</span><small>FUTURE</small></div>
-                <div><b>VEHICLE NODE</b><span>CAN</span><small>FUTURE</small></div>
-                <div><b>HUB NODE</b><span>RS-485</span><small>FUTURE</small></div>
-                <div><b>VISUAL NODE</b><span>DVP Camera</span><small>FUTURE</small></div>
-                <div><b>WORKER INTERFACE</b><span>Voice Assistance</span><small>FUTURE</small></div>
-              </div>
-              <div class="business-core" data-at="15" data-until="18">
-                <strong>LABMATE SECURE HANDOFF EDGE</strong>
-                <small>Secure Physical Edge &amp; Workflow Integration Partner</small>
-                <div class="pillars"><span>IDENTIFY</span><span>SECURE</span><span>OBSERVE</span><span>ASSIST</span></div>
-              </div>
-              <div class="final-visual" data-at="19">
-                <div class="final-route"></div>
-                <div class="hero-item hero-item--return"><i class="hero-top"></i><i class="hero-front"></i><i class="hero-side"></i><b>LAB · 018</b></div>
-              </div>
-            </div>
-            <div class="narrative">
-              <h1 data-at="0" data-until="6">หนึ่ง Pattern กำลังขยายเป็น<br /><em>Physical Logistics Network</em></h1>
-              <h1 data-at="7" data-until="12">LABMATE เชื่อมระบบดิจิทัล<br />เข้ากับสิ่งที่เกิดขึ้นในหน้างานจริง</h1>
-              <h1 data-at="13" data-until="13">เราไม่ได้แทน<br />ระบบ Logistics เดิม</h1>
-              <h1 data-at="14" data-until="18">เราเติม <em>Secure Physical Intelligence</em><br />ให้ Physical Workflow ที่มีอยู่แล้ว</h1>
-              <h1 data-at="19" data-until="20">เราเริ่มจากการส่งของ<br />หนึ่งครั้งระหว่างสอง Lab</h1>
-              <h1 data-at="21" data-until="21">และออกแบบ Pattern เดียวกัน<br />ให้เติบโตไปกับ Physical Logistics</h1>
-              <div class="closing" data-at="22"><span class="gold-line"></span><h1>LABMATE</h1><p>Every Handoff Becomes Traceable.</p></div>
+          <div class="say">
+            <h1 data-at="4" data-until="4">จาก <em>1 จุดส่งมอบ</em></h1>
+            <h1 data-at="5" data-until="5">สู่<em>ทุกจุดที่ของเปลี่ยนมือ</em></h1>
+            <h1 data-at="8" data-until="8">เรา<em>ไม่แทน</em><br />ระบบ Logistics เดิม</h1>
+            <h1 data-at="9" data-until="9">เราเพิ่ม<em>ความปลอดภัย</em><br />และ<em>การมองเห็น</em><br />ให้โลกจริง</h1>
+            <div class="brand" data-at="10">
+              <i class="shine"></i>
+              <h1>LABMATE</h1>
+              <p>Every Handoff Becomes Traceable.</p>
             </div>
           </div>
         </section>
       </main>
+
       <div class="hud" aria-hidden="true">
         <div class="progress" id="progress">01 / 05</div>
-        <div class="playback" id="playback">PLAYING</div>
+        <div class="playstate" id="playstate">PLAYING</div>
         <div class="timer" id="timer" hidden>00:00</div>
-        <button type="button" class="timer-start" id="timer-start" hidden>▶</button>
+        <button type="button" class="timer-start" id="timer-start" hidden aria-label="Start timer">▶</button>
       </div>
     </div>
+
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

@@ -1,34 +1,40 @@
 LabMate Pitch — Replaceable Assets
 ====================================
 
-Replace these files in place. Keep the same filenames.
-No source code changes are required.
+Drop these files in with EXACTLY these filenames. No code changes needed.
+If a file is missing, the deck automatically draws a built-in SVG illustration
+instead, so a missing asset never shows a broken image on the projector.
 
-1) PRODUCT / ROVER IMAGE (Scene 2)
-   File:  public/assets/labmate-placeholder.png
+1) PROTOTYPE PHOTO (Scene 3 — the proof scene)
+   File:  public/assets/labmate-prototype.png
+   Priority for what to put here:
+     1. real photograph of the built LabMate Secure Locker / Rover
+     2. actual project CAD render
+     3. any existing project asset
    Notes:
-   - Used as the central product visual for the CURRENT PROTOTYPE
-   - Prefer PNG or convert your CAD/render to PNG with this name
-   - Recommended aspect around 16:10
-   - Transparent or dark background works best
-   - object-fit: contain preserves aspect ratio
+   - This is the visual hero of Scene 3 and fills roughly 60% of the frame
+   - Recommended aspect around 3:2, minimum 1200px wide
+   - Transparent PNG or dark background works best
+   - object-fit: contain preserves aspect ratio, nothing is cropped
 
-2) LOGO (optional mark)
+2) TESAIOT HARDWARE PHOTO (Scene 4)
+   File:  public/assets/tesaiot-board.png
+   Notes:
+   - Photograph of the QWA309 / TESAIoT board set as received
+   - If the red OPTIGA Trust M module is visible in the photo, even better —
+     Scene 4 talks about it directly
+   - Same format guidance as above
+
+3) LOGO (optional mark)
    File:  public/assets/logo-placeholder.svg
    Notes:
    - Available for future branding use
-   - Currently the presentation uses inline SVG icons
-   - You may swap this file anytime for a real LabMate logo
+   - The deck currently uses inline SVG icons only
 
-3) OPTIONAL — QWA309 / TESAIoT BOARD PHOTO (Scene 3)
-   Not required for the build.
-   Scene 3 uses CSS/SVG diagrams only.
-   If you later want a board photo, add it under public/assets/
-   and update the Scene 5 markup to reference it.
-
-Do NOT rename files unless you also update references in index.html.
+Do NOT rename files unless you also update index.html.
 Do NOT place assets on remote CDNs — keep everything local under public/assets/.
 
 Claim reminder:
-- CURRENT PROTOTYPE vs EXPANSION vs FUTURE must stay visually clear
+- ต้นแบบปัจจุบัน / NEXT / FUTURE / NEEDS VERIFICATION must stay visually clear
 - Do not imply physical lock confirmation unless real feedback exists
+- Radar shows presence, not identity. Voice assists, it does not authenticate.

@@ -53,15 +53,20 @@ https://labmate-pitch-web.vercel.app/?timer=1
 
 Timer starts when you leave Scene 1 → Scene 2, or when you press the small ▶ control.
 
-## Keyboard controls
+## Playback and keyboard controls
+
+Each scene plays its finite cinematic sequence automatically, then holds at the
+final composition. It never advances to the next scene by itself. Presenter
+controls immediately cancel the active scene timer, so rapid navigation cannot
+leave stale animation timers behind.
 
 | Key | Action |
 |-----|--------|
-| → / Space / PageDown | Next beat (then next scene) |
+| → / Space / PageDown | Interrupt auto-play and advance one beat; from HOLD, enter the next scene |
 | ← / PageUp | Previous beat (then previous scene, last beat) |
 | ↓ | Jump to last beat of this scene |
-| ↑ | Replay this scene from beat 0 |
-| 1–5 | Jump to that scene at beat 0 |
+| ↑ | Replay this scene automatically from beat 0 |
+| 1–5 | Jump to that scene and start its sequence |
 | Home | First scene, beat 0 |
 | End | Last scene, last beat |
 | R | Restart |
@@ -78,11 +83,11 @@ See `public/assets/README-ASSETS.txt`.
 
 ## Pitch flow (~3 minutes)
 
-1. Scene 1 — Start small: Lab A → Lab B (~25–30s)
-2. Scene 2 — Current prototype handoff (~30–35s)
-3. Scene 3 — One Mission proof (~20–25s) → **manual tab switch** to localhost Dashboard demo (~40–45s) → return (stays on Scene 3)
-4. Scene 4 — Scale the handoff model (~30–35s)
-5. Scene 5 — Platform vision + close (~25–30s)
+1. Scene 1 — Human problem: work → walk → wait → retry (cinematic ~11s)
+2. Scene 2 — Asynchronous Secure Handoff + current prototype (~16s), then **LIVE SYSTEM DEMO HOLD**
+3. Scene 3 — TESAIoT value: SENSE / SECURE / ASSIST / CONNECT (~22s)
+4. Scene 4 — Reuse the pattern in a controlled facility expansion scenario (~10s)
+5. Scene 5 — Logistics partner layer + product close (~24s)
 
 Final memory: **Every Handoff Becomes Traceable.**
 
@@ -91,5 +96,7 @@ Final memory: **Every Handoff Becomes Traceable.**
 - No backend, auth, database, or external runtime assets
 - System fonts only
 - Respects `prefers-reduced-motion`
+- TESAIoT V3 semantic palette: cyan = active, steel blue = future, red = exception, gold = final vision only
 - Clearly separates CURRENT PROTOTYPE / EXPANSION / FUTURE
-- Does not claim physical lock confirmation, deployments, or invented metrics
+- Current control authority remains Local App → D1 R32 → Locker; TESAIoT is Sensor/Event authority
+- Does not claim physical lock confirmation, deployed encryption, voice verification, deployments, or invented metrics

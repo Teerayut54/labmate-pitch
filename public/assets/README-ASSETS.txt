@@ -20,9 +20,9 @@ No source code changes are required.
    - Currently the presentation uses inline SVG icons
    - You may swap this file anytime for a real LabMate logo
 
-3) OPTIONAL — QWA309 / TESAIoT BOARD PHOTO (Scene 5)
+3) OPTIONAL — QWA309 / TESAIoT BOARD PHOTO (Scene 3)
    Not required for the build.
-   Scene 5 uses CSS/SVG diagrams only.
+   Scene 3 uses CSS/SVG diagrams only.
    If you later want a board photo, add it under public/assets/
    and update the Scene 5 markup to reference it.
 

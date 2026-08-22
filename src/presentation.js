@@ -1,9 +1,9 @@
 /**
  * LabMate V4 presentation controller.
  *
- * One key press moves one MAIN SCENE. Inside a scene the cinematic sequence
- * plays itself (6-10s) and then holds on its final frame forever, so the
- * presenter can talk, switch browser tabs, and come back safely.
+ * Scenes 1-3 play their cinematic automatically and then hold. Scenes 4-5
+ * are presenter-stepped because each contains several messages that need
+ * speaking time. Every transition cancels the previous timer first.
  */
 const TOTAL_SCENES = 5;
 const SCENE_FADE_MS = 520;
@@ -18,6 +18,7 @@ const SCENE_TIMELINES = [
 ];
 
 const SCENE_MOOD = ['problem', 'solution', 'proof', 'edge', 'scale'];
+const MANUAL_SCENES = new Set([3, 4]);
 
 /** Camera stage per scene, derived from the current beat. */
 function stageFor(scene, beat) {
@@ -74,6 +75,7 @@ export function createPresentation(root) {
 
   const pad2 = (n) => String(n).padStart(2, '0');
   const lastBeatOf = (scene) => SCENE_TIMELINES[scene].length;
+  const isManualScene = (scene) => MANUAL_SCENES.has(scene);
 
   /* ---------- rendering ---------- */
 
@@ -92,7 +94,12 @@ export function createPresentation(root) {
   function updateHud() {
     if (progressEl) progressEl.textContent = `${pad2(currentScene + 1)} / ${pad2(TOTAL_SCENES)}`;
     if (stateEl) {
-      stateEl.textContent = playing ? 'PLAYING' : 'HOLD';
+      const awaitingStep = isManualScene(currentScene) && currentBeat < lastBeatOf(currentScene);
+      stateEl.textContent = playing
+        ? 'PLAYING'
+        : awaitingStep
+          ? `STEP ${pad2(currentBeat + 1)} / ${pad2(lastBeatOf(currentScene) + 1)}`
+          : 'HOLD';
       stateEl.classList.toggle('hold', !playing);
     }
   }
@@ -132,12 +139,18 @@ export function createPresentation(root) {
 
   function playCurrentScene() {
     stopBeats();
+    currentBeat = 0;
+    paint(currentScene, currentBeat);
+
+    if (isManualScene(currentScene)) {
+      updateHud();
+      return;
+    }
+
     if (reducedMotion) {
       holdFinalFrame();
       return;
     }
-    currentBeat = 0;
-    paint(currentScene, 0);
     updateHud();
     queueBeat();
   }
@@ -178,8 +191,34 @@ export function createPresentation(root) {
     else playCurrentScene();
   }
 
-  const nextScene = () => goTo(currentScene + 1);
-  const prevScene = () => goTo(currentScene - 1, { hold: true });
+  const nextScene = () => {
+    if (currentScene < TOTAL_SCENES - 1) goTo(currentScene + 1);
+  };
+  const prevScene = () => {
+    if (currentScene > 0) goTo(currentScene - 1, { hold: true });
+  };
+
+  function advance() {
+    stopBeats();
+    if (isManualScene(currentScene) && currentBeat < lastBeatOf(currentScene)) {
+      currentBeat += 1;
+      paint(currentScene, currentBeat);
+      updateHud();
+      return;
+    }
+    nextScene();
+  }
+
+  function retreat() {
+    stopBeats();
+    if (isManualScene(currentScene) && currentBeat > 0) {
+      currentBeat -= 1;
+      paint(currentScene, currentBeat);
+      updateHud();
+      return;
+    }
+    prevScene();
+  }
 
   /* ---------- presenter timer ---------- */
 
@@ -216,10 +255,10 @@ export function createPresentation(root) {
     const key = event.key;
     if (key === 'ArrowRight' || key === ' ' || key === 'PageDown') {
       event.preventDefault();
-      nextScene();
+      advance();
     } else if (key === 'ArrowLeft' || key === 'PageUp') {
       event.preventDefault();
-      prevScene();
+      retreat();
     } else if (key === 'ArrowDown') {
       event.preventDefault();
       holdFinalFrame();
@@ -251,7 +290,7 @@ export function createPresentation(root) {
   function onMotionChange(event) {
     reducedMotion = event.matches;
     root.classList.toggle('reduced-motion', reducedMotion);
-    if (reducedMotion) holdFinalFrame();
+    if (reducedMotion && !isManualScene(currentScene)) holdFinalFrame();
   }
 
   function watchImageFallbacks() {

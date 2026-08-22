@@ -542,7 +542,12 @@ body.presentation-mode {
 
 /* ---------- Scene 3 — prototype proof ---------- */
 
-.set--proof .floor { top: 70%; }
+.set--proof {
+  /* Keep a dedicated lower rail for the workflow. */
+  min-height: 0;
+}
+
+.set--proof .floor { top: 72%; }
 
 .shot {
   position: absolute;
@@ -594,9 +599,9 @@ body.presentation-mode {
 
 .shot--rover {
   left: 1%;
-  top: 2%;
-  width: 63%;
-  height: 82%;
+  top: 0;
+  width: 57%;
+  height: calc(100% - clamp(5.6rem, 13vh, 8.5rem));
 }
 
 .line {
@@ -604,6 +609,7 @@ body.presentation-mode {
   left: 1%;
   right: 1%;
   bottom: 0;
+  min-height: clamp(4.8rem, 11vh, 7rem);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -633,13 +639,13 @@ body.presentation-mode {
   gap: 0.3rem;
   padding: 0 0.6rem;
   color: var(--cyan);
-  font-size: clamp(2rem, 3.2vw, 3.3rem);
+  font-size: clamp(1.7rem, 2.7vw, 2.8rem);
   background: linear-gradient(180deg, rgba(6, 21, 47, 0) 0%, rgba(6, 21, 47, 0.95) 40%);
 }
 
 .line li span {
   color: var(--white);
-  font-size: clamp(0.9rem, 1.3vw, 1.35rem);
+  font-size: clamp(0.82rem, 1.15vw, 1.15rem);
   font-weight: 800;
   white-space: nowrap;
 }
@@ -647,8 +653,8 @@ body.presentation-mode {
 .owns {
   position: absolute;
   right: 1%;
-  top: 12%;
-  width: 33%;
+  top: 8%;
+  width: 38%;
   display: flex;
   flex-direction: column;
   gap: clamp(0.6rem, 1.6vh, 1.3rem);
@@ -682,7 +688,7 @@ body.presentation-mode {
 .done {
   position: absolute;
   right: 4%;
-  bottom: 24%;
+  top: 58%;
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -717,7 +723,11 @@ body.presentation-mode {
   line-height: 1.25;
 }
 
-.s3[data-stage='demo'] .shot--rover { transform: scale(0.94); opacity: 0.55; }
+.s3 .say {
+  min-height: clamp(9.5rem, 28vh, 16rem);
+}
+
+.s3[data-stage='demo'] .shot--rover { transform: scale(0.9); opacity: 0.48; }
 .s3[data-stage='demo'] .owns,
 .s3[data-stage='demo'] .done { opacity: 0.35; }
 
@@ -1125,15 +1135,18 @@ body.presentation-mode {
   .say { min-height: clamp(8.5rem, 27vh, 13rem); }
   .a1 { top: 4%; } .a2 { top: -2%; } .a3 { top: 4%; } .a4 { top: 22%; }
   .actor { top: 26%; }
-  .shot--rover { width: 60%; height: 80%; }
+  .shot--rover {
+    width: 55%;
+    height: calc(100% - clamp(5.2rem, 13vh, 7rem));
+  }
   .fx { gap: clamp(0.6rem, 1.6vw, 1.6rem); font-size: clamp(2.8rem, 6vw, 5.4rem); }
 }
 
 @media (max-width: 1000px) {
   .scene { padding: 1rem 1.2rem 0.9rem; }
   .path { left: 14%; right: 14%; }
-  .owns { width: 36%; }
-  .shot--rover { left: 0; width: 58%; }
+  .owns { width: 40%; }
+  .shot--rover { left: 0; width: 54%; }
   .fx { left: 46%; }
   .future, .gains { left: 44%; }
   .stack { inset: 2% 6%; }

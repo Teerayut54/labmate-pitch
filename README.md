@@ -58,18 +58,18 @@ Timer starts when you leave Scene 1 → Scene 2, or when you press the small ▶
 
 ## Playback and keyboard controls
 
-**One key press = one scene.** Each scene plays its own cinematic sequence
-automatically, then holds on its final frame forever. It never advances to the
-next scene by itself, so the presenter can talk over the hold frame or switch
-browser tabs during the live demo. Every navigation action cancels the running
-scene timer first, so rapid key presses cannot leave stale animations behind.
+Scenes 1–3 play their cinematic sequence automatically and then hold. Scenes
+4–5 contain several speaking points, so the presenter advances those scenes
+one frame at a time. At the last frame, the next press enters the next scene.
+Every navigation action cancels the running timer first, so rapid key presses
+cannot leave stale animations behind.
 
 | Key | Action |
 |-----|--------|
-| → / Space / PageDown | Next scene (plays its sequence from the start) |
-| ← / PageUp | Previous scene, shown directly at its hold frame |
+| → / Space / PageDown | Next scene in Scenes 1–3; next frame in Scenes 4–5 |
+| ← / PageUp | Previous frame in Scenes 4–5; otherwise previous scene at HOLD |
 | ↓ | Skip the animation and jump to this scene's hold frame |
-| ↑ | Replay this scene from the beginning |
+| ↑ | Replay Scenes 1–3; reset Scenes 4–5 to their first frame |
 | 1–5 | Jump to that scene |
 | Home / End | First scene / last scene |
 | R | Restart from Scene 1 |

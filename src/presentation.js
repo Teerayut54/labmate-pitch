@@ -7,9 +7,9 @@
 const TOTAL_SCENES = 5;
 const TRANSITION_MS = 700;
 const TRANSITION_MS_REDUCED = 200;
-const MISSION_NODE_DELAY = 280;
-const SCALE_PHASE_MS = 700;
-const SCENE5_CLOSE_MS = 900;
+const PROOF_NODE_DELAY = 300;
+const SCALE_PHASE_MS = 750;
+const SCENE5_CLOSE_MS = 1000;
 
 const CAMERA_BY_SCENE = ['close', 'handoff', 'mission', 'network', 'vision'];
 
@@ -21,6 +21,7 @@ export function createPresentation(root) {
   const missionCard = root.querySelector('#mission-card');
   const demoCue = root.querySelector('#demo-cue');
   const scaleWorld = root.querySelector('#scale-world');
+  const proofChecks = () => root.querySelectorAll('.proof-check[data-node]');
 
   const params = new URLSearchParams(window.location.search);
   const timerEnabled = params.get('timer') === '1';
@@ -88,18 +89,17 @@ export function createPresentation(root) {
 
   function resetMission() {
     clearMissionTimers();
-    if (!missionCard) return;
-    missionCard.querySelectorAll('.mission-node[data-node]').forEach((node) => {
+    proofChecks().forEach((node) => {
       node.classList.remove('is-active', 'is-done');
     });
+    if (missionCard) missionCard.classList.remove('is-loaded');
     if (demoCue) demoCue.classList.remove('is-visible');
   }
 
   function playMission() {
-    if (!missionCard) return;
     resetMission();
-
-    const nodes = missionCard.querySelectorAll('.mission-node[data-node]');
+    const nodes = proofChecks();
+    if (missionCard) missionCard.classList.add('is-loaded');
 
     if (prefersReducedMotion) {
       nodes.forEach((node) => node.classList.add('is-done'));
@@ -120,10 +120,10 @@ export function createPresentation(root) {
             node.classList.remove('is-active');
             node.classList.add('is-done');
             if (demoCue) demoCue.classList.add('is-visible');
-          }, 320);
+          }, 360);
           missionTimers.push(t2);
         }
-      }, i * MISSION_NODE_DELAY);
+      }, 420 + i * PROOF_NODE_DELAY);
       missionTimers.push(t1);
     });
   }
@@ -138,11 +138,11 @@ export function createPresentation(root) {
     resetScalePhases();
 
     if (prefersReducedMotion) {
-      scaleWorld.dataset.phase = '3';
+      scaleWorld.dataset.phase = '2';
       return;
     }
 
-    for (let phase = 0; phase <= 3; phase += 1) {
+    for (let phase = 0; phase <= 2; phase += 1) {
       const t = window.setTimeout(() => {
         if (currentScene !== 3) return;
         scaleWorld.dataset.phase = String(phase);
@@ -171,7 +171,7 @@ export function createPresentation(root) {
     if (prefersReducedMotion) {
       scene.classList.add('is-entered', 'is-settled');
       scene.classList.remove('is-animating');
-      if (index === 3 && scaleWorld) scaleWorld.dataset.phase = '3';
+      if (index === 3 && scaleWorld) scaleWorld.dataset.phase = '2';
       if (index === 4) scene.classList.add('is-closing');
       return;
     }

@@ -1,12 +1,17 @@
 /**
- * Presentation controller: scene state, navigation, transitions, timer.
- * Reliability-first: deterministic scene index, transition lock, reduced-motion support.
+ * Presentation controller: scene state, navigation, cinematic enter/exit hooks, timer.
+ * Reliability-first: deterministic scene index, transition lock, reduced-motion.
+ * No visibilitychange reset — Scene 3 survives tab switches for live demo.
  */
 
 const TOTAL_SCENES = 5;
-const TRANSITION_MS = 650;
+const TRANSITION_MS = 700;
 const TRANSITION_MS_REDUCED = 200;
 const MISSION_NODE_DELAY = 280;
+const SCALE_PHASE_MS = 700;
+const SCENE5_CLOSE_MS = 900;
+
+const CAMERA_BY_SCENE = ['close', 'handoff', 'mission', 'network', 'vision'];
 
 export function createPresentation(root) {
   const scenes = Array.from(root.querySelectorAll('.scene'));
@@ -15,6 +20,7 @@ export function createPresentation(root) {
   const timerStartBtn = root.querySelector('#timer-start');
   const missionCard = root.querySelector('#mission-card');
   const demoCue = root.querySelector('#demo-cue');
+  const scaleWorld = root.querySelector('#scale-world');
 
   const params = new URLSearchParams(window.location.search);
   const timerEnabled = params.get('timer') === '1';
@@ -24,12 +30,13 @@ export function createPresentation(root) {
   let isTransitioning = false;
   let transitionTimer = null;
   let missionTimers = [];
+  let sceneFxTimers = [];
 
   let timerStarted = false;
   let timerOrigin = 0;
   let timerRaf = null;
 
-  if (timerEnabled) {
+  if (timerEnabled && timerEl && timerStartBtn) {
     timerEl.hidden = false;
     timerStartBtn.hidden = false;
   }
@@ -46,13 +53,13 @@ export function createPresentation(root) {
   }
 
   function tickTimer() {
-    if (!timerStarted) return;
+    if (!timerStarted || !timerEl) return;
     timerEl.textContent = formatElapsed(performance.now() - timerOrigin);
     timerRaf = requestAnimationFrame(tickTimer);
   }
 
   function startTimer() {
-    if (!timerEnabled || timerStarted) return;
+    if (!timerEnabled || timerStarted || !timerEl || !timerStartBtn) return;
     timerStarted = true;
     timerOrigin = performance.now();
     timerStartBtn.hidden = true;
@@ -61,12 +68,22 @@ export function createPresentation(root) {
   }
 
   function updateProgress() {
+    if (!progressEl) return;
     progressEl.textContent = `${pad2(currentScene + 1)} / ${pad2(TOTAL_SCENES)}`;
+  }
+
+  function setCamera(sceneIndex) {
+    root.dataset.camera = CAMERA_BY_SCENE[sceneIndex] || 'close';
   }
 
   function clearMissionTimers() {
     missionTimers.forEach((id) => clearTimeout(id));
     missionTimers = [];
+  }
+
+  function clearSceneFxTimers() {
+    sceneFxTimers.forEach((id) => clearTimeout(id));
+    sceneFxTimers = [];
   }
 
   function resetMission() {
@@ -111,18 +128,89 @@ export function createPresentation(root) {
     });
   }
 
+  function resetScalePhases() {
+    if (!scaleWorld) return;
+    scaleWorld.dataset.phase = '0';
+  }
+
+  function playScaleZoom() {
+    if (!scaleWorld) return;
+    resetScalePhases();
+
+    if (prefersReducedMotion) {
+      scaleWorld.dataset.phase = '3';
+      return;
+    }
+
+    for (let phase = 0; phase <= 3; phase += 1) {
+      const t = window.setTimeout(() => {
+        if (currentScene !== 3) return;
+        scaleWorld.dataset.phase = String(phase);
+      }, phase * SCALE_PHASE_MS);
+      sceneFxTimers.push(t);
+    }
+  }
+
+  function resetSceneFx(keepIndex) {
+    clearSceneFxTimers();
+    scenes.forEach((scene, i) => {
+      if (i === keepIndex) return;
+      scene.classList.remove('is-entered', 'is-closing', 'is-animating', 'is-settled');
+    });
+    resetScalePhases();
+  }
+
+  function enterSceneFx(index) {
+    const scene = scenes[index];
+    if (!scene) return;
+
+    scene.classList.remove('is-entered', 'is-closing', 'is-settled');
+    scene.classList.add('is-animating');
+    void scene.offsetWidth;
+
+    if (prefersReducedMotion) {
+      scene.classList.add('is-entered', 'is-settled');
+      scene.classList.remove('is-animating');
+      if (index === 3 && scaleWorld) scaleWorld.dataset.phase = '3';
+      if (index === 4) scene.classList.add('is-closing');
+      return;
+    }
+
+    sceneFxTimers.push(
+      window.setTimeout(() => {
+        if (currentScene !== index) return;
+        scene.classList.add('is-entered');
+      }, 40)
+    );
+
+    sceneFxTimers.push(
+      window.setTimeout(() => {
+        if (currentScene !== index) return;
+        scene.classList.remove('is-animating');
+        scene.classList.add('is-settled');
+      }, TRANSITION_MS)
+    );
+
+    if (index === 3) playScaleZoom();
+
+    if (index === 4) {
+      sceneFxTimers.push(
+        window.setTimeout(() => {
+          if (currentScene !== 4) return;
+          scene.classList.add('is-closing');
+        }, SCENE5_CLOSE_MS)
+      );
+    }
+  }
+
   function applySceneClasses(from, to) {
     scenes.forEach((scene, i) => {
       const isTarget = i === to;
       const isLeaving = i === from && from !== to;
-
       scene.classList.toggle('is-active', isTarget);
       scene.classList.toggle('is-leaving', isLeaving);
       scene.hidden = !isTarget && !isLeaving;
-
-      if (isTarget) {
-        scene.removeAttribute('hidden');
-      }
+      if (isTarget) scene.removeAttribute('hidden');
     });
   }
 
@@ -134,43 +222,39 @@ export function createPresentation(root) {
     });
     isTransitioning = false;
     transitionTimer = null;
-
-    if (to === 2) {
-      playMission();
-    }
+    if (to === 2) playMission();
   }
 
-  /**
-   * Navigate to scene index. Locks during transition to avoid corrupted state.
-   * Rapid presses while locked are ignored (deterministic).
-   */
   function goTo(index, options = {}) {
     const { force = false } = options;
-    const next = Math.max(0, Math.min(TOTAL_SCENES - 1, index));
+    const nextIndex = Math.max(0, Math.min(TOTAL_SCENES - 1, index));
 
-    if (!force && (isTransitioning || next === currentScene)) return;
+    if (!force && (isTransitioning || nextIndex === currentScene)) return;
 
-    if (timerEnabled && currentScene === 0 && next === 1) {
+    if (timerEnabled && currentScene === 0 && nextIndex === 1) {
       startTimer();
     }
 
-    if (currentScene === 2 && next !== 2) {
+    if (currentScene === 2 && nextIndex !== 2) {
       resetMission();
     }
 
     const from = currentScene;
-    currentScene = next;
+    currentScene = nextIndex;
     updateProgress();
+    setCamera(nextIndex);
+    resetSceneFx(nextIndex);
 
     const duration = prefersReducedMotion ? TRANSITION_MS_REDUCED : TRANSITION_MS;
     root.classList.toggle('reduced-motion', prefersReducedMotion);
-    root.dataset.direction = next >= from ? 'forward' : 'back';
+    root.dataset.direction = nextIndex >= from ? 'forward' : 'back';
 
     isTransitioning = true;
-    applySceneClasses(from, next);
+    applySceneClasses(from, nextIndex);
+    enterSceneFx(nextIndex);
 
     if (transitionTimer) clearTimeout(transitionTimer);
-    transitionTimer = window.setTimeout(() => finishTransition(next), duration);
+    transitionTimer = window.setTimeout(() => finishTransition(nextIndex), duration);
   }
 
   function next() {
@@ -192,13 +276,12 @@ export function createPresentation(root) {
         await document.documentElement.requestFullscreen();
       }
     } catch {
-      // Fullscreen may be blocked; presentation still works normally.
+      // Fullscreen may be blocked; presentation still works.
     }
   }
 
   function onKeyDown(e) {
     if (e.key === 'Escape') return;
-
     const tag = e.target && e.target.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
@@ -245,13 +328,9 @@ export function createPresentation(root) {
     }
   }
 
-  function onWheel(e) {
-    e.preventDefault();
-  }
-
   function bind() {
     document.addEventListener('keydown', onKeyDown);
-    document.addEventListener('wheel', onWheel, { passive: false });
+    document.addEventListener('wheel', (e) => e.preventDefault(), { passive: false });
     document.addEventListener('selectstart', (e) => e.preventDefault());
 
     if (timerStartBtn) {
@@ -264,12 +343,9 @@ export function createPresentation(root) {
     const img = root.querySelector('.product-image');
     const frame = root.querySelector('.product-frame');
     if (img && frame) {
-      img.addEventListener('error', () => {
-        frame.classList.add('image-missing');
-      });
-      if (img.complete && img.naturalWidth === 0) {
-        frame.classList.add('image-missing');
-      }
+      const markMissing = () => frame.classList.add('image-missing');
+      img.addEventListener('error', markMissing);
+      if (img.complete && img.naturalWidth === 0) markMissing();
     }
   }
 
@@ -282,8 +358,10 @@ export function createPresentation(root) {
       scene.classList.toggle('is-active', i === 0);
     });
 
+    setCamera(0);
     updateProgress();
     bind();
+    enterSceneFx(0);
   }
 
   return { init, goTo, next, prev, restart };

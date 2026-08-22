@@ -21,7 +21,7 @@
       </div>
     </noscript>
 
-    <div id="app" class="app" aria-live="polite">
+    <div id="app" class="app" data-camera="close" aria-live="polite">
       <div class="stage" id="stage">
         <!-- SCENE 1 — Problem -->
         <section class="scene scene-1 is-active" data-scene="0" aria-label="ปัญหา">
@@ -31,63 +31,68 @@
               ระหว่าง 2 ห้อง Lab
             </h1>
 
-            <div class="lab-transfer" aria-hidden="true">
-              <div class="lab-node">
-                <div class="lab-icon">
-                  <svg viewBox="0 0 64 48" fill="none">
-                    <rect x="4" y="16" width="56" height="28" stroke="currentColor" stroke-width="1.5" />
-                    <path d="M4 16 L32 4 L60 16" stroke="currentColor" stroke-width="1.5" />
-                    <rect x="26" y="28" width="12" height="16" stroke="currentColor" stroke-width="1.5" />
-                  </svg>
-                </div>
-                <span class="lab-name">LAB A</span>
+            <div class="corridor" aria-hidden="true">
+              <div class="corridor-layer corridor-layer--back"></div>
+              <div class="lab-pillar lab-pillar--a">
+                <span class="lab-tag">LAB A</span>
               </div>
-
-              <div class="transfer-path">
-                <div class="transfer-item">
-                  <div class="item-box"></div>
+              <div class="item-hero">
+                <div class="item-card">
+                  <div class="item-glyph"></div>
                   <span>เอกสาร / อุปกรณ์ Lab</span>
                 </div>
-                <div class="transfer-arrow">→</div>
               </div>
-
-              <div class="lab-node">
-                <div class="lab-icon">
-                  <svg viewBox="0 0 64 48" fill="none">
-                    <rect x="4" y="16" width="56" height="28" stroke="currentColor" stroke-width="1.5" />
-                    <path d="M4 16 L32 4 L60 16" stroke="currentColor" stroke-width="1.5" />
-                    <rect x="26" y="28" width="12" height="16" stroke="currentColor" stroke-width="1.5" />
-                  </svg>
-                </div>
-                <span class="lab-name">LAB B</span>
+              <div class="lab-pillar lab-pillar--b">
+                <span class="lab-tag">LAB B</span>
+              </div>
+              <div class="flow-hint">
+                <span>LAB A</span>
+                <span class="flow-arrow">→</span>
+                <span>เอกสาร / อุปกรณ์ Lab</span>
+                <span class="flow-arrow">→</span>
+                <span>LAB B</span>
               </div>
             </div>
 
-            <p class="handoff-question">
-              เมื่อของถูกส่งต่อ<br />
-              เราตรวจสอบอะไรได้บ้าง?
+            <p class="punchline">
+              ของถึงปลายทาง<br />
+              ไม่ได้แปลว่า<br />
+              การส่งมอบตรวจสอบได้
             </p>
 
-            <div class="handoff-questions">
-              <span>ใครส่ง?</span>
-              <span>ใครรับ?</span>
-              <span>สถานะการส่งเป็นอย่างไร?</span>
+            <div class="question-cards">
+              <span class="q-card" data-depth="0">ใครส่ง?</span>
+              <span class="q-card" data-depth="1">ใครรับ?</span>
+              <span class="q-card" data-depth="2">ตอนนี้ของอยู่ในสถานะอะไร?</span>
             </div>
 
             <p class="support support--soft">
-              ข้อมูลการส่งมอบไม่ควรต้องพึ่ง<br />
-              การถามหรือการจำของคน
+              เมื่อข้อมูลการส่งมอบต้องพึ่ง<br />
+              การถาม การจำ หรือการบอกต่อ<br />
+              บริบทของงานอาจไม่ครบ
             </p>
+
+            <div class="before-after" aria-hidden="true">
+              <div class="ba-col">
+                <span class="ba-label">ก่อน</span>
+                <span>คนส่งของ → คนจำ → คนบอกต่อ → ต้องถามสถานะ</span>
+              </div>
+              <div class="ba-col ba-col--accent">
+                <span class="ba-label">LabMate</span>
+                <span>คนส่งของ → ระบบรับรู้ → ระบบบันทึก → คนถัดไปเห็นสถานะต่อได้</span>
+              </div>
+            </div>
           </div>
         </section>
 
-        <!-- SCENE 2 — Current Prototype -->
+        <!-- SCENE 2 — Prototype -->
         <section class="scene scene-2" data-scene="1" aria-label="ต้นแบบปัจจุบัน" hidden>
           <div class="scene-content scene-content--prototype">
             <span class="badge badge--current">ต้นแบบปัจจุบัน</span>
             <h1 class="headline">
-              เราเริ่มแก้จาก<br />
-              จุดส่งมอบที่เล็กที่สุด
+              LabMate ทำให้<br />
+              การส่งมอบ 1 ครั้ง<br />
+              มีข้อมูลที่ชัดเจน
             </h1>
 
             <div class="prototype-layout">
@@ -109,12 +114,12 @@
                       <circle cx="44" cy="48" r="6" stroke="currentColor" stroke-width="2" />
                       <path d="M16 20V14h32v6" stroke="currentColor" stroke-width="2" />
                     </svg>
-                    <span>LabMate Secure Rover</span>
+                    <span>LabMate Secure Locker</span>
                   </div>
                 </div>
                 <p class="product-caption">
                   LabMate Secure Rover / Secure Locker<br />
-                  <span>ต้นแบบสำหรับพิสูจน์การส่งมอบที่ตรวจสอบได้</span>
+                  <span>พิสูจน์ Handoff ที่ตรวจสอบได้หนึ่งจุด</span>
                 </p>
               </div>
 
@@ -127,18 +132,16 @@
               </ol>
             </div>
 
-            <div class="edge-bridge" aria-hidden="true">
-              <div class="edge-col">
+            <div class="edge-stack" aria-hidden="true">
+              <div class="edge-card edge-card--front">
                 <span class="edge-label">โลกจริง</span>
                 <span class="edge-detail">Locker / Sensor</span>
               </div>
-              <span class="edge-link">↓</span>
-              <div class="edge-col edge-col--core">
+              <div class="edge-card edge-card--mid">
                 <span class="edge-label">TESAIoT Edge</span>
                 <span class="edge-detail">เชื่อมกายภาพ ↔ ดิจิทัล</span>
               </div>
-              <span class="edge-link">↓</span>
-              <div class="edge-col">
+              <div class="edge-card edge-card--back">
                 <span class="edge-label">ระบบดิจิทัล</span>
                 <span class="edge-detail">Mission / Dashboard</span>
               </div>
@@ -146,19 +149,20 @@
 
             <p class="key-message">
               TESAIoT ทำหน้าที่เชื่อม<br />
-              “สิ่งที่เกิดขึ้นจริง” เข้ากับ “สถานะในระบบ”
+              สิ่งที่เกิดขึ้นจริง<br />
+              เข้ากับสถานะในระบบ
             </p>
           </div>
         </section>
 
-        <!-- SCENE 3 — Live Proof -->
+        <!-- SCENE 3 — One Mission + live demo -->
         <section class="scene scene-3" data-scene="2" aria-label="พิสูจน์บนระบบจริง" hidden>
           <div class="scene-content scene-content--mission">
             <h1 class="headline">
-              1 การส่งมอบ<br />
-              =<br />
-              1 Mission ที่ตรวจสอบย้อนหลังได้
+              จากการส่งมอบ 1 ครั้ง<br />
+              สู่ข้อมูล 1 Mission
             </h1>
+            <p class="subline">1 Handoff → 1 Mission</p>
 
             <div class="mission-stage" id="mission-card">
               <div class="mission-orbit" aria-hidden="true">
@@ -176,104 +180,115 @@
 
             <div class="demo-cue" id="demo-cue">
               <p class="demo-cue-title">LIVE SYSTEM DEMO</p>
-              <p class="demo-cue-detail">ผู้ส่ง • Locker • สถานะ • ผู้รับ</p>
+              <p class="demo-cue-detail">ดูผู้ส่ง • Locker • สถานะ • ผู้รับ บนระบบจริง</p>
             </div>
           </div>
         </section>
 
-        <!-- SCENE 4 — Scale -->
+        <!-- SCENE 4 — Visual zoom-out -->
         <section class="scene scene-4" data-scene="3" aria-label="ขยายแนวคิด" hidden>
           <div class="scene-content scene-content--scale">
             <h1 class="headline">
               แนวคิดเดียวกัน<br />
-              ขยายจาก 1 ห้อง<br />
+              ขยายจาก 1 จุดส่งมอบ<br />
               ไปได้ไกลกว่านั้น
             </h1>
 
-            <div class="scale-zoom">
-              <div class="scale-step scale-step--current">
-                <span class="scale-badge">ระดับ 1 — ต้นแบบปัจจุบัน</span>
-                <span class="scale-line">LAB A → LAB B</span>
-                <span class="scale-desc">หนึ่งการส่งมอบ</span>
+            <div class="scale-world" id="scale-world">
+              <div class="scale-phase scale-phase--one" data-phase="0">
+                <span class="phase-badge phase-badge--current">CURRENT · ต้นแบบปัจจุบัน</span>
+                <div class="phase-flow">
+                  <span>LAB A</span>
+                  <span class="flow-arrow">→</span>
+                  <span>LAB B</span>
+                </div>
+                <span class="phase-label">1 Handoff</span>
               </div>
-              <span class="scale-down">↓</span>
-              <div class="scale-step scale-step--expand">
-                <span class="scale-badge">ระดับ 2 — การขยายระบบ</span>
-                <span class="scale-line">หลายห้อง / หลาย Mission</span>
-                <span class="scale-desc">จัดการงานส่งของภายในอาคาร</span>
+
+              <div class="scale-phase scale-phase--many" data-phase="1">
+                <span class="phase-badge phase-badge--expand">EXPANSION · การขยายระบบ</span>
+                <div class="phase-grid">
+                  <span>LAB A → LAB B</span>
+                  <span>Stock Room → LAB C</span>
+                  <span>Office → LAB D</span>
+                </div>
+                <span class="phase-label">หลาย Mission ภายในอาคาร</span>
               </div>
-              <span class="scale-down">↓</span>
-              <div class="scale-step scale-step--expand">
-                <span class="scale-badge">ระดับ 3</span>
-                <span class="scale-line">Campus / Facility</span>
-                <span class="scale-desc">Internal Logistics</span>
+
+              <div class="scale-phase scale-phase--campus" data-phase="2">
+                <span class="phase-badge phase-badge--expand">EXPANSION · การขยายระบบ</span>
+                <div class="campus-nodes">
+                  <span>Building A</span>
+                  <span>Building B</span>
+                  <span>Lab</span>
+                  <span>Storage</span>
+                  <span>Office</span>
+                </div>
+                <span class="phase-label">Internal Logistics</span>
               </div>
-              <span class="scale-down">↓</span>
-              <div class="scale-step scale-step--future">
-                <span class="scale-badge">ระดับ 4 — วิสัยทัศน์อนาคต</span>
-                <span class="scale-line">องค์กร / Logistics Network</span>
-                <span class="scale-desc">หลายจุดส่งมอบต่อเนื่อง</span>
+
+              <div class="scale-phase scale-phase--chain" data-phase="3">
+                <span class="phase-badge phase-badge--future">FUTURE · วิสัยทัศน์</span>
+                <div class="chain-nodes">
+                  <span>Sender</span>
+                  <span class="chain-mark">Handoff</span>
+                  <span>Pickup</span>
+                  <span class="chain-mark">Handoff</span>
+                  <span>Hub</span>
+                  <span class="chain-mark">Handoff</span>
+                  <span>Vehicle</span>
+                  <span class="chain-mark">Handoff</span>
+                  <span>Hub</span>
+                  <span class="chain-mark">Handoff</span>
+                  <span>Receiver</span>
+                </div>
+                <p class="handoff-define">
+                  Handoff — จุดที่สินค้าเปลี่ยนผู้รับผิดชอบ
+                </p>
               </div>
             </div>
 
-            <div class="handoff-chain">
-              <div class="chain-nodes">
-                <span>Sender</span>
-                <span class="chain-mark">Handoff</span>
-                <span>Pickup</span>
-                <span class="chain-mark">Handoff</span>
-                <span>Hub</span>
-                <span class="chain-mark">Handoff</span>
-                <span>Vehicle</span>
-                <span class="chain-mark">Handoff</span>
-                <span>Hub</span>
-                <span class="chain-mark">Handoff</span>
-                <span>Receiver</span>
-              </div>
-              <p class="handoff-define">
-                Handoff = จุดที่สินค้าเปลี่ยนผู้รับผิดชอบ
-              </p>
-              <p class="scale-tagline">
-                ทุกครั้งที่ของเปลี่ยนมือ<br />
-                คืออีกหนึ่ง Handoff ที่สามารถตรวจสอบได้
-              </p>
-            </div>
+            <p class="scale-tagline">
+              ทุกครั้งที่ของเปลี่ยนมือ<br />
+              คืออีกหนึ่ง Handoff<br />
+              ที่สามารถบันทึกและตรวจสอบได้
+            </p>
           </div>
         </section>
 
-        <!-- SCENE 5 — Vision -->
+        <!-- SCENE 5 — Future + closing -->
         <section class="scene scene-5" data-scene="4" aria-label="วิสัยทัศน์" hidden>
           <div class="scene-content scene-content--vision">
             <h1 class="headline">
-              จากจุดส่งมอบหนึ่งจุด<br />
+              จาก Handoff หนึ่งจุด<br />
               สู่ระบบ Logistics ที่เชื่อมต่อกัน
             </h1>
 
-            <div class="vision-progress" aria-hidden="true">
-              <div class="vision-step">
-                <span class="vision-phase">วันนี้</span>
+            <div class="vision-rail" aria-hidden="true">
+              <div class="vision-node vision-node--today">
+                <span class="vision-phase">TODAY · วันนี้</span>
                 <span class="vision-name">Secure Locker</span>
                 <span class="vision-note">ต้นแบบ Secure Handoff</span>
               </div>
-              <span class="vision-arrow">↓</span>
-              <div class="vision-step vision-step--next">
-                <span class="vision-phase">ต่อไป</span>
-                <span class="vision-name">Vehicle / Hub Node</span>
+              <span class="vision-arrow">→</span>
+              <div class="vision-node vision-node--next">
+                <span class="vision-phase">NEXT · ต่อไป</span>
+                <span class="vision-name">Facility / Vehicle Node</span>
                 <span class="vision-note">หลายจุดส่งมอบ</span>
               </div>
-              <span class="vision-arrow">↓</span>
-              <div class="vision-step vision-step--future">
-                <span class="vision-phase">อนาคต</span>
+              <span class="vision-arrow">→</span>
+              <div class="vision-node vision-node--future">
+                <span class="vision-phase">FUTURE · อนาคต</span>
                 <span class="vision-name">Intelligent Logistics Network</span>
-                <span class="vision-note">ระบบ Logistics ที่มีบริบทและตรวจสอบได้</span>
+                <span class="vision-note">ระบบที่เชื่อมข้อมูลการส่งมอบต่อเนื่อง</span>
               </div>
             </div>
 
             <div class="board-expand">
-              <p class="board-intro">TESAIoT ทำให้ขยายได้</p>
+              <p class="board-intro">TESAIoT เปิดทางให้ขยายไปยังระบบอื่น</p>
               <div class="board-grid">
                 <div class="board-item">
-                  <span class="board-today">ต้นแบบ</span>
+                  <span class="board-today">วันนี้</span>
                   <span>GPIO → Locker / Sensor</span>
                 </div>
                 <div class="board-item">
@@ -286,7 +301,7 @@
                 </div>
                 <div class="board-item">
                   <span class="board-future">อนาคต</span>
-                  <span>Camera → Visual AI</span>
+                  <span>Camera → Visual Workflow</span>
                 </div>
                 <div class="board-item">
                   <span class="board-future">อนาคต</span>
@@ -295,11 +310,13 @@
               </div>
             </div>
 
-            <p class="closing-statement">
-              เปลี่ยนทุกจุดที่สินค้าเปลี่ยนมือ<br />
-              ให้กลายเป็นเหตุการณ์ที่ตรวจสอบได้
-            </p>
-            <p class="closing-en">Every Handoff Becomes Traceable.</p>
+            <div class="closing-block">
+              <p class="closing-statement">
+                เปลี่ยนทุกจุดที่สินค้าเปลี่ยนมือ<br />
+                ให้กลายเป็นเหตุการณ์ที่ตรวจสอบได้
+              </p>
+              <p class="closing-en">Every Handoff Becomes Traceable.</p>
+            </div>
           </div>
         </section>
       </div>
